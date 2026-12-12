@@ -414,27 +414,6 @@ function v3chart(rows,k,target,unit){const a=rows.filter(r=>n(r[k])!==null).sort
 function goalDirectionClass(v){if(v===null)return 'neutral';const d=roundGoal(v);return d>0?'up':d<0?'down':'neutral'}
 function goalDeltaLabel(v,u){if(v===null)return 'Theo dõi';const d=roundGoal(v),unit=u==='%'?'điểm %':u;return d===0?`Duy trì 0 ${unit}`:`${d>0?'Cần tăng':'Cần giảm'} ${Math.abs(d)} ${unit}`}
 function bodyGoalChip(v,u){if(v===null)return `<span class="goal-chip neutral">Theo dõi thực tế</span>`;const d=roundGoal(v),unit=u==='%'?'điểm %':u;return `<span class="goal-chip ${goalDirectionClass(d)}">${d===0?'Duy trì':d>0?'Tăng':'Giảm'} ${d===0?'0':nf(Math.abs(d))} ${unit}</span>`}
-function goalFigurePanel(a,month,compact=false){if(!compact){V37.draft=null;V37.extra=v37extraFromRows()}const stage=a.at(month),goal=v3goal(),notes={
-'Giảm mỡ':'Ưu tiên giảm cân nặng, vòng eo và mỡ cơ thể, giữ sức mạnh nền bằng các bài máy cơ bản + cardio đều.',
-'V-Taper & giảm mỡ':'Ưu tiên giảm eo và mỡ cơ thể, đồng thời giữ hoặc tăng nhẹ ngực, tay để thân trên nhìn rộng hơn.',
-'Tăng cơ & cải thiện sức khỏe':'Ưu tiên tăng cân chậm, tăng nhẹ vòng ngực, tay và mông trong khi giữ vòng eo kiểm soát.',
-'Duy trì sức khỏe':'Giữ số đo ổn định, cải thiện thói quen ngủ, nước, bước chân và sức bền tim mạch.',
-'Phát triển sức mạnh':'Ưu tiên tăng sức mạnh nền, cân nặng ổn định hoặc tăng nhẹ để hỗ trợ mức tạ.'
-}[goal]||'Theo dõi số đo thực tế theo mục tiêu đã chọn.';
-const items=[
- {k:'chest_cm',label:'Vòng ngực',u:'cm',side:'left',current:a.current.chest_cm,target:stage.target_chest_cm},
- {k:'waist_cm',label:'Vòng eo',u:'cm',side:'left',current:a.current.waist_cm,target:stage.target_waist_cm},
- {k:'hip_cm',label:'Vòng mông',u:'cm',side:'left',current:a.current.hip_cm,target:stage.target_hip_cm},
- {k:'shoulder_cm',label:'Vòng vai',u:'cm',side:'left',current:n(V37.extra.shoulder_cm),target:null},
- {k:'thigh_cm',label:'Vòng đùi',u:'cm',side:'right',current:n(V37.extra.thigh_cm),target:null},
- {k:'calf_cm',label:'Bắp chân',u:'cm',side:'right',current:n(V37.extra.calf_cm),target:null},
- {k:'weight_kg',label:'Cân nặng',u:'kg',side:'right',current:a.current.weight_kg,target:stage.target_weight_kg},
- {k:'arm_cm',label:'Vòng tay',u:'cm',side:'right',current:a.current.arm_cm,target:stage.target_arm_cm},
- {k:'body_fat_pct',label:'Mỡ cơ thể',u:'%',side:'right',current:a.current.body_fat_pct,target:stage.target_body_fat_pct}
- ];
- const side=s=>items.filter(x=>x.side===s).map(it=>{const delta=it.current!==null&&it.target!==null?it.target-it.current:null;return `<div class="body-goal-card ${goalDirectionClass(delta)}"><span>${it.label}</span><strong>${it.target===null?'Theo dõi':nf(it.target)+' '+it.u}</strong><small>Hiện tại: ${it.current===null?'Chưa đo':nf(it.current)+' '+it.u}</small>${bodyGoalChip(delta,it.u)}</div>`}).join('');
- const stageCards=goalPeriods.map(m=>{const st=a.at(m),dw=a.current.weight_kg!==null&&st.target_weight_kg!==null?st.target_weight_kg-a.current.weight_kg:null,dwst=a.current.waist_cm!==null&&st.target_waist_cm!==null?st.target_waist_cm-a.current.waist_cm:null,dbf=a.current.body_fat_pct!==null&&st.target_body_fat_pct!==null?st.target_body_fat_pct-a.current.body_fat_pct:null;return `<button type="button" data-v3-month="${m}" class="goal-stage-card ${m===month?'active':''}"><strong>${m} tháng</strong><small>Cân nặng · ${st.target_weight_kg===null?'Theo dõi':nf(st.target_weight_kg)+' kg'}</small>${bodyGoalChip(dw,'kg')}<small>Vòng eo · ${st.target_waist_cm===null?'Theo dõi':nf(st.target_waist_cm)+' cm'}</small>${bodyGoalChip(dwst,'cm')}<small>Mỡ cơ thể · ${st.target_body_fat_pct===null?'Theo dõi':nf(st.target_body_fat_pct)+' %'}</small>${bodyGoalChip(dbf,'%')}</button>`}).join('');
- return `<div class="goal-roadmap ${compact?'compact':''}"><div class="goal-roadmap-top"><div><span class="tag">BODY ROADMAP</span><h3>${compact?'DỰ TÍNH SỐ ĐO THEO MỤC TIÊU':`Dự tính số đo · ${month} tháng`}</h3><p>${notes}</p><p class="form-note">Mốc tham khảo theo mục tiêu và số đo gốc; không phải dự báo hiệu quả chính xác của giáo án. Đây là lộ trình tham khảo để bám tập và theo dõi, không phải cam kết kết quả.</p></div><div class="body-mini-stats"><div><span>Chiều cao</span><strong>${nf(a.current.height_cm)} cm</strong></div><div><span>BMI hiện tại</span><strong>${nf(n(a.current.weight_kg)!==null&&n(a.current.height_cm)?a.current.weight_kg/Math.pow(a.current.height_cm/100,2):null,2)}</strong></div><div><span>Điểm nhấn</span><strong>${esc(v3goal())}</strong></div></div></div><div class="pill-tabs">${goalPeriods.map(k=>`<button type="button" data-v3-month="${k}" class="${k===month?'active':''}">${k} tháng</button>`).join('')}</div><div class="body-goal-layout vf37-layout"><div class="body-goal-side">${side('left')}</div><div class="body-figure-wrap vf37-host">${v37figure()}</div><div class="body-goal-side">${side('right')}</div></div><div class="goal-stage-grid">${stageCards}</div><p class="form-note">Màu xanh = cần tăng. Màu đỏ = cần giảm. Vòng ngực, tay, mông và tỷ lệ mỡ chưa có công thức dự báo đáng tin cậy: hiển thị số đo hiện tại và theo dõi thực tế.</p></div>`}
 function v3comparison(){const draft=v32draft(),a=autoGoal(draft,state.profile||{});return `<section class="card v3-section"><div class="section-head"><div><span class="tag">MALE BODY TRACKER</span><h3>LỘ TRÌNH HÌNH THỂ · ${esc(v3goal())}</h3><p>Bắt đầu ${dateNice(a.date)} · Theo ${trainingDays()} buổi/tuần · Thời hạn đang chọn ${V3.months} tháng</p></div></div>${goalFigurePanel(a,V3.months)}<p class="form-note">${esc(a.note)}</p>${goalSources()}</section>`;}
 const V3ex={
  'Lat Pulldown':['JGeRYIZdojU','Lưng xô','pull','Kéo khuỷu tay xuống, không giật người.'],
@@ -538,7 +517,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-alt-base]'
 // Integrate with the existing render and database functions; no replacement of OTP/auth.
 const oldDashboard=dashboardPage,oldProgress=progressPage,oldNutrition=nutritionPage,oldWellness=wellnessPage,oldProfile=profilePage,oldSave=handleSave;
 function insertAfterHeader(html,block){const pos=html.indexOf('</div></div>');return pos<0?block+html:html.slice(0,pos+12)+block+html.slice(pos+12)}
-dashboardPage=function(){const html=oldDashboard(),end=html.indexOf('</section>',html.indexOf('<section class="hero">'))+10;return html.slice(0,end)+v31setup()+v3comparison()+v31lift()+html.slice(end)};
+dashboardPage=function(){const html=oldDashboard(),end=html.indexOf('</section>',html.indexOf('<section class="hero">'))+10;return html.slice(0,end)+v31setup()+v3comparison()+html.slice(end)};
 progressPage=function(){const html=oldProgress(),a=html.indexOf('<div class="content-grid">'),b=html.indexOf('<section class="card"><div class="section-head"><div><h3>Lịch sử chỉ số'),c=html.indexOf('</section>',b)+10;return html.slice(0,a)+v3comparison()+html.slice(b,c)};
 nutritionPage=function(){return insertAfterHeader(oldNutrition().replace('Các con số do bạn nhập, không tự ước tính.','Số liệu đã lưu, gồm ước tính từ món mẫu.'),v3foodCard())};
 wellnessPage=function(){return insertAfterHeader(oldWellness(),v3wellness())};
@@ -551,138 +530,118 @@ document.addEventListener('change',async e=>{if(e.target.closest('[data-v3-ex]')
 
 document.addEventListener('input',e=>{if(e.target.closest('#v31-setup'))v32refresh()});
 document.addEventListener('change',e=>{if(e.target.closest('#v31-setup'))v32refresh()});
-// ===== V3.7: vai / đùi / bắp chân, hình 2D thu phóng theo số đo, sàng lọc an toàn, chỉ số tham chiếu =====
+// ===== V3.8: số đo thêm vai/đùi/bắp chân, bảng tăng-giảm theo mục tiêu & chiều cao, giáo án máy theo mục tiêu =====
 const V37metrics=[['shoulder_cm','Vòng vai','cm',null,60,220],['thigh_cm','Vòng đùi','cm',null,30,110],['calf_cm','Bắp chân','cm',null,20,70]];
 const ALLM=[...V3metrics,...V37metrics];
-const V37={extra:{},draft:null,fig:{zoom:1,cx:0,cy:null,layers:{first:false,goal:false},sandbox:null},prefs:null};
-const V37label={shoulder_cm:'Vòng vai',chest_cm:'Vòng ngực',waist_cm:'Vòng eo',hip_cm:'Vòng mông',arm_cm:'Bắp tay',thigh_cm:'Vòng đùi',calf_cm:'Bắp chân'};
+const V38={edit:false,prefs:null};
 const V37fx=window.localStorage?window.localStorage:null;
-function v37prefsKey(){return 'vf37_prefs_'+(state.user?.id||'x')}
-function v37prefs(){if(V37.prefs&&V37.prefs.k===v37prefsKey())return V37.prefs.v;let v={parq:null,avoid:[],focus:'none'};try{v={...v,...JSON.parse(V37fx.getItem(v37prefsKey())||'{}')}}catch(e){}V37.prefs={k:v37prefsKey(),v};return v}
-function v37setPrefs(p){const v={...v37prefs(),...p};V37.prefs={k:v37prefsKey(),v};try{V37fx.setItem(v37prefsKey(),JSON.stringify(v))}catch(e){}}
+function v37prefsKey(){return 'vf38_prefs_'+(state.user?.id||'x')}
+function v37prefs(){if(V38.prefs&&V38.prefs.k===v37prefsKey())return V38.prefs.v;let v={saved:false,risk:false,avoid:[]};try{v={...v,...JSON.parse(V37fx.getItem(v37prefsKey())||'{}')}}catch(e){}V38.prefs={k:v37prefsKey(),v};return v}
+function v37setPrefs(p){const v={...v37prefs(),...p};V38.prefs={k:v37prefsKey(),v};try{V37fx.setItem(v37prefsKey(),JSON.stringify(v))}catch(e){}}
 function v37extraFromRows(){const o={};for(const [k] of V37metrics)o[k]=n(lastMetric(k));return o}
-function v37firstVal(k){const a=sorted('body_measurements','measured_on').filter(r=>n(r[k])!==null);return a.length?Number(a.at(-1)[k]):null}
-// Chu vi -> chiều rộng nhìn thẳng: giả định tiết diện elip (rộng:sâu). Công thức chu vi Ramanujan.
-const V37ratio={shoulder_cm:1.55,chest_cm:1.5,waist_cm:1.35,hip_cm:1.3,thigh_cm:1.1,calf_cm:1.0,arm_cm:1.0};
-function v37halfWidth(k,c){const r=V37ratio[k]||1,p=Math.PI*(3*(r+1)-Math.sqrt((3*r+1)*(r+3)));return r*c/p}
-// Giá trị mặc định (giả định trung bình theo chiều cao) khi chưa đo — chỉ để vẽ, luôn được báo trên giao diện.
-const V37def={shoulder_cm:.64,chest_cm:.55,waist_cm:.46,hip_cm:.55,arm_cm:.17,thigh_cm:.32,calf_cm:.21};
-function v37vals(src,H){const out={},miss=[];for(const k of Object.keys(V37def)){const v=n(src[k]);if(v!==null)out[k]=v;else{out[k]=Math.round(V37def[k]*H*10)/10;miss.push(k)}}return {v:out,miss}}
-// Mốc giải phẫu (tỉ lệ so với chiều cao, xấp xỉ theo Drillis & Contini 1966; minh họa, không phải quét cơ thể).
-function v37path(v,H){
- const Y=f=>H*(1-f),sh=v37halfWidth('shoulder_cm',v.shoulder_cm),ch=v37halfWidth('chest_cm',v.chest_cm),wa=v37halfWidth('waist_cm',v.waist_cm),hp=v37halfWidth('hip_cm',v.hip_cm),th=v37halfWidth('thigh_cm',v.thigh_cm),ca=v37halfWidth('calf_cm',v.calf_cm);
- const nk=H*.034,xc=Math.max(hp*.5,th*.9),kn=Math.max(th*.72,ca*1.05),an=Math.max(ca*.55,3.2);
- const inner=(x)=>Math.max(.8,x);
- const R=[[nk,Y(.875)],[nk*1.15,Y(.85)],[sh*.62,Y(.83)],[sh,Y(.795)],[Math.max(ch,wa)*1.0,Y(.72)],[wa,Y(.60)],[hp,Y(.53)],[xc+th*1.12,Y(.45)],[xc+th,Y(.39)],[xc*.96+kn,Y(.285)],[xc*.92+ca,Y(.2)],[xc*.9+an,Y(.04)],[xc*.9+an+3.5,Y(0)],[inner(xc*.9-an),Y(0)],[inner(xc*.9-an),Y(.04)],[inner(xc*.92-ca),Y(.2)],[inner(xc*.96-kn),Y(.285)],[inner(xc-th),Y(.39)],[inner(xc-th*1.1),Y(.47)],[.2,Y(.485)]];
- const L=R.slice(1,-1).reverse().map(([x,y])=>[-x,y]);
- const top=[[0,Y(.99)]];const head=[[H*.062,Y(.965)],[H*.072,Y(.93)],[H*.055,Y(.895)]];
- const headL=head.slice().reverse().map(([x,y])=>[-x,y]);
- const pts=[...top,...head,...R,...L,...headL];
- const t=.18;let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
- for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];
-  const c1=[p1[0]+(p2[0]-p0[0])*t,p1[1]+(p2[1]-p0[1])*t],c2=[p2[0]-(p3[0]-p1[0])*t,p2[1]-(p3[1]-p1[1])*t];
-  d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
- const aw=v37halfWidth('arm_cm',v.arm_cm)*2,ax=sh*1.02;
- const armsFore=[1,-1].map(s=>`M${(s*(ax+3)).toFixed(1)} ${Y(.63).toFixed(1)}L${(s*(ax+6)).toFixed(1)} ${Y(.485).toFixed(1)}`).join('');
- const armsUp=[1,-1].map(s=>`M${(s*ax).toFixed(1)} ${Y(.79).toFixed(1)}L${(s*(ax+3)).toFixed(1)} ${Y(.63).toFixed(1)}`).join('');
- return {d,armsUp,armsFore,aw,Y,sh,ch,wa,hp,th,ca,xc};
-}
-function v37compute(){
- const dr=V37.draft,H=n(dr?.height_cm)||n(state.profile?.height_cm)||170,pick=k=>dr?n(dr[k]):n(lastMetric(k)),sandbox=V37.fig.sandbox;
- const real={...Object.fromEntries(['chest_cm','waist_cm','hip_cm','arm_cm'].map(k=>[k,pick(k)])),...(dr?Object.fromEntries(V37metrics.map(([k])=>[k,n(dr[k])])):v37extraFromRows())};
- return {H,cur:sandbox?{...real,...sandbox}:real,real}
-}
-function v37figSVG(){
- const {H,cur}=v37compute(),f=V37.fig,{v,miss}=v37vals(cur,H),P=v37path(v,H);
- const first={},goal={};for(const k of Object.keys(V37def))first[k]=v37firstVal(k);
- const fv=v37vals(first,H).v,F=v37path(fv,H);
- const a=autoGoal(v32draft(),state.profile||{}),tg=a.at(V3.months).target_waist_cm;
- const gv={...v},hasGoal=tg!==null&&tg!==undefined&&n(lastMetric('waist_cm'))!==null;if(hasGoal)gv.waist_cm=tg;const G=v37path(gv,H);
- const W=150/f.zoom,Hh=(H+14)/f.zoom,cy=f.cy===null?H/2:f.cy,vb=`${(f.cx-W/2).toFixed(1)} ${(cy-Hh/2).toFixed(1)} ${W.toFixed(1)} ${Hh.toFixed(1)}`;
- const grid=Array.from({length:Math.floor(H/10)+1},(_,i)=>{const y=H-i*10;return `<line x1="-75" x2="75" y1="${y}" y2="${y}" class="vf37-grid"/><text x="-73" y="${y-.8}" class="vf37-gt">${i*10}</text>`}).join('');
- const xs={shoulder_cm:P.sh,chest_cm:P.ch,waist_cm:P.wa,hip_cm:P.hp,thigh_cm:P.xc+P.th,calf_cm:P.xc*.92+P.ca};
- const call=[['shoulder_cm',.795,'Vai'],['chest_cm',.72,'Ngực'],['waist_cm',.6,'Eo'],['hip_cm',.53,'Mông'],['thigh_cm',.39,'Đùi'],['calf_cm',.2,'Bắp chân']].map(([k,fr,l])=>{const y=H*(1-fr),has=!miss.includes(k);return `<line x1="${xs[k].toFixed(1)}" x2="47" y1="${y}" y2="${y}" class="vf37-lead"/><text x="49" y="${y+1}" class="vf37-ct ${has?'':'est'}">${l} ${has?nf(v[k]):'~'+nf(v[k])}</text>`}).join('');
- return `<svg id="vf37-svg" class="vf37-svg" viewBox="${vb}" role="img" aria-label="Hình 2D tỉ lệ cơ thể theo số đo (1 đơn vị = 1 cm)">${grid}${f.layers.goal&&hasGoal?`<path d="${G.d}" class="vf37-goal"/>`:''}${f.layers.first?`<path d="${F.d}" class="vf37-first"/>`:''}<g stroke="#1f7d50" stroke-linecap="round" fill="none"><path d="${P.armsUp}" stroke-width="${P.aw.toFixed(1)}"/><path d="${P.armsFore}" stroke-width="${(P.aw*.78).toFixed(1)}"/></g><path d="${P.d}" class="vf37-body"/>${call}</svg>`;
-}
-function v37ratios(){
- const {H,real}=v37compute(),b=v3body(),w=n(real.waist_cm),sh=n(real.shoulder_cm),hp=n(real.hip_cm),out=[];
- const bmi=b.bmi;if(bmi!==null){const c=bmi<18.5?'Thiếu cân':bmi<23?'Bình thường':bmi<25?'Thừa cân':'Béo phì';out.push(['BMI',nf(bmi,1),c+' (chuẩn Bộ Y tế VN / WHO châu Á: thừa cân ≥23, béo phì ≥25). BMI không phân biệt cơ và mỡ.'])}
+function v38data(){return {...v32draft(),...v37extraFromRows()}}
+function v38mode(g){return g&&g.includes('V-Taper')?'v':g==='Giảm mỡ'?'cut':g&&g.includes('sức mạnh')?'strength':g==='Duy trì sức khỏe'||g==='Khác'?'health':'gain'}
+// ---- Chỉ số tham chiếu ----
+function v37ratios(d){const H=n(d.height_cm),w=n(d.waist_cm),hp=n(d.hip_cm),sh=n(d.shoulder_cm),wt=n(d.weight_kg),out=[];
+ if(H&&wt){const b=wt/(H/100)**2;out.push(['BMI',nf(b,1),(b<18.5?'Thiếu cân':b<23?'Bình thường':b<25?'Thừa cân':'Béo phì')+' (chuẩn Bộ Y tế VN: thừa cân ≥23, béo phì ≥25). BMI không phân biệt cơ và mỡ.'])}
  if(w&&H){const r=w/H;out.push(['Eo / chiều cao',nf(r,2),r<.5?'Dưới 0,5 (ngưỡng tham chiếu NICE).':r<.6?'0,5–0,59: nguy cơ tăng (NICE).':'≥0,6: nguy cơ cao (NICE).'])}
  if(w&&hp){const r=w/hp;out.push(['Eo / mông',nf(r,2),r>=.9?'≥0,90: béo bụng theo WHO (nam).':'Dưới 0,90 (ngưỡng WHO cho nam).'])}
- if(sh&&w)out.push(['Vai / eo',nf(sh/w,2),'Tỉ lệ chữ V để tự theo dõi; không phải chỉ số y tế.']);
- return out.map(([t,v,s])=>`<div class="vf37-ratio"><span>${t}</span><strong>${v}</strong><small>${s}</small></div>`).join('')||'<p class="form-note">Nhập chiều cao, cân nặng và vòng eo để xem chỉ số tham chiếu.</p>';
-}
-function v37figure(){
- const f=V37.fig,{H,cur,real}=v37compute(),{miss}=v37vals(cur,H);
- const sl=['shoulder_cm','chest_cm','waist_cm','hip_cm','arm_cm','thigh_cm','calf_cm'].map(k=>{const mm=ALLM.find(x=>x[0]===k),min=mm?mm[4]:15,max=mm?mm[5]:250,val=n(cur[k])??Math.round(V37def[k]*H);return `<label class="vf37-sl"><span>${V37label[k]}</span><input type="range" data-v37-sb="${k}" min="${min}" max="${max}" step="0.5" value="${val}"><output>${nf(val)} cm</output></label>`}).join('');
- return `<div class="vf37-wrap" id="vf37-wrap"><div class="vf37-tools"><button type="button" class="btn btn-ghost btn-sm" data-v37-zoom="-1" aria-label="Thu nhỏ">−</button><input type="range" id="vf37-zoom" min="1" max="5" step="0.1" value="${f.zoom}" aria-label="Mức thu phóng"><button type="button" class="btn btn-ghost btn-sm" data-v37-zoom="1" aria-label="Phóng to">+</button><span class="vf37-zv">${nf(f.zoom,1)}×</span></div><div class="pill-tabs vf37-focus"><button type="button" data-v37-focus="all">Toàn thân</button><button type="button" data-v37-focus="up">Vai & ngực</button><button type="button" data-v37-focus="mid">Eo & mông</button><button type="button" data-v37-focus="leg">Đùi & bắp chân</button><button type="button" data-v37-focus="reset">Đặt lại</button></div><div class="vf37-stage" id="vf37-stage">${v37figSVG()}</div><div class="vf37-opts"><label><input type="checkbox" data-v37-layer="first" ${f.layers.first?'checked':''}> Số đo ban đầu</label><label><input type="checkbox" data-v37-layer="goal" ${f.layers.goal?'checked':''}> Mục tiêu vòng eo</label></div><p class="form-note">Lưới 10 cm; 1 đơn vị = 1 cm theo chiều cao ${nf(H)} cm. Kéo để dịch, cuộn chuột hoặc chụm 2 ngón để thu phóng. Chiều rộng được ước tính từ chu vi (giả định tiết diện elip) và mốc giải phẫu theo tỉ lệ chiều cao; đây là hình minh họa, không phải ảnh quét cơ thể.${miss.length?` Chưa có số đo: ${miss.map(k=>V37label[k]).join(', ')} — dùng tỉ lệ trung bình giả định (dấu ~).`:''}${f.layers.goal&&n(lastMetric('waist_cm'))===null?' Cần số đo vòng eo để vẽ mục tiêu.':''}</p><details class="vf37-sb"><summary>Thử số đo (không lưu)</summary><div class="vf37-sbgrid">${sl}</div><button type="button" class="btn btn-ghost btn-sm" data-v37-sbreset>Về số đo thật</button></details><div class="vf37-ratios">${v37ratios()}</div></div>`;
-}
-function v37redraw(){const st=$('#vf37-stage');if(st)st.innerHTML=v37figSVG();const z=$('#vf37-zoom');if(z)z.value=V37.fig.zoom;const zv=$('.vf37-zv');if(zv)zv.textContent=nf(V37.fig.zoom,1)+'×';const r=$('.vf37-ratios');if(r)r.innerHTML=v37ratios()}
-function v37setZoom(z,cx,cy){const f=V37.fig;f.zoom=Math.max(1,Math.min(5,z));if(cx!==undefined)f.cx=cx;if(cy!==undefined)f.cy=cy;if(f.zoom===1){f.cx=0;f.cy=null}v37redraw()}
-function v37focus(w){const H=v37compute().H,Y=f=>H*(1-f);({all:()=>{V37.fig.zoom=1;V37.fig.cx=0;V37.fig.cy=null},up:()=>{V37.fig.zoom=2.6;V37.fig.cx=0;V37.fig.cy=Y(.76)},mid:()=>{V37.fig.zoom=2.6;V37.fig.cx=0;V37.fig.cy=Y(.56)},leg:()=>{V37.fig.zoom=2;V37.fig.cx=0;V37.fig.cy=Y(.25)},reset:()=>{V37.fig.zoom=1;V37.fig.cx=0;V37.fig.cy=null;V37.fig.sandbox=null;V37.fig.layers={first:false,goal:false}}})[w]();if(w==='reset')render();else v37redraw()}
-(function(){let drag=null,pts=new Map(),pinch=0;
- const stageOf=e=>e.target.closest&&e.target.closest('#vf37-stage');
- document.addEventListener('pointerdown',e=>{const s=stageOf(e);if(!s)return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{s.setPointerCapture(e.pointerId)}catch(x){}drag={x:e.clientX,y:e.clientY};if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
- document.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const s=$('#vf37-stage'),svg=$('#vf37-svg');if(!s||!svg)return;
-  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0){v37setZoom(V37.fig.zoom*d/pinch)}pinch=d;return}
-  if(drag&&V37.fig.zoom>1){const r=s.getBoundingClientRect(),f=V37.fig,H=v37compute().H,sc=(150/f.zoom)/r.width,cy=f.cy===null?H/2:f.cy;f.cx=Math.max(-60,Math.min(60,f.cx-(e.clientX-drag.x)*sc));f.cy=Math.max(0,Math.min(H,cy-(e.clientY-drag.y)*sc));drag={x:e.clientX,y:e.clientY};v37redraw()}});
- const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(!pts.size)drag=null};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
- document.addEventListener('wheel',e=>{if(!stageOf(e))return;e.preventDefault();v37setZoom(V37.fig.zoom*(e.deltaY<0?1.12:1/1.12))},{passive:false});
- document.addEventListener('click',e=>{const z=e.target.closest('[data-v37-zoom]'),fo=e.target.closest('[data-v37-focus]');if(z)v37setZoom(V37.fig.zoom+Number(z.dataset.v37Zoom)*.5);else if(fo)v37focus(fo.dataset.v37Focus);else if(e.target.closest('[data-v37-sbreset]')){V37.fig.sandbox=null;render()}});
- document.addEventListener('input',e=>{if(e.target.id==='vf37-zoom')v37setZoom(Number(e.target.value));const sb=e.target.dataset?.v37Sb;if(sb){V37.fig.sandbox={...(V37.fig.sandbox||{}),[sb]:Number(e.target.value)};const o=e.target.parentElement.querySelector('output');if(o)o.textContent=nf(e.target.value)+' cm';v37redraw()}});
- document.addEventListener('change',e=>{const l=e.target.dataset?.v37Layer;if(l){V37.fig.layers[l]=e.target.checked;v37redraw()}});
-})();
-// ---- Nhúng hình mới: xem goalFigurePanel (đã sửa trực tiếp) ----
-const _v32preview=v32preview;
-v32preview=function(data){V37.draft=data;V37.extra=Object.fromEntries(V37metrics.map(([k])=>[k,n(data[k])]));return _v32preview(data)};
-// ---- Trang Số đo & tiến độ: khôi phục biểu đồ, form nhập, lịch sử đầy đủ ----
-function v37howto(){return `<details class="vf37-how"><summary>Cách đo đúng (thước dây mềm, đứng thẳng, thả lỏng)</summary><ul><li><b>Vai:</b> vòng ngang qua phần rộng nhất của hai cơ delta.</li><li><b>Ngực:</b> ngang núm vú, thở ra bình thường.</li><li><b>Eo:</b> điểm giữa xương sườn cuối và mào chậu (cách đo WHO/NICE), thở ra nhẹ.</li><li><b>Mông:</b> phần rộng nhất.</li><li><b>Bắp tay:</b> giữa mỏm vai và khuỷu, tay thả lỏng.</li><li><b>Đùi:</b> giữa nếp bẹn và xương bánh chè, trọng lượng chia đều hai chân.</li><li><b>Bắp chân:</b> chỗ to nhất, đứng đều hai chân.</li></ul><p class="form-note">Đo cùng một bên (nên là bên phải), cùng giờ, cùng thước; nhờ người khác đo nếu được. Đo 2 lần, chênh &gt;1 cm thì đo lại. Thay đổi dưới 1 cm thường nằm trong sai số.</p></details>`}
+ if(sh&&w)out.push(['Vai / eo',nf(sh/w,2),'Tỉ lệ chữ V để tự theo dõi, không phải chỉ số y tế.']);
+ return out.length?`<div class="vf37-ratios">${out.map(([t,v,s])=>`<div class="vf37-ratio"><span>${t}</span><strong>${v}</strong><small>${s}</small></div>`).join('')}</div>`:''}
+// ---- Cần tăng/giảm gì để đạt mục tiêu (theo chiều cao) ----
+const V38cap={gain:.5,cut:.5,v:.48,health:.5,strength:.5};
+const V38grow={gain:{shoulder_cm:.64,chest_cm:.56,arm_cm:.2,thigh_cm:.33,calf_cm:.22},v:{shoulder_cm:.64,chest_cm:.56,arm_cm:.19},strength:{thigh_cm:.33},cut:{},health:{}};
+const V38desc={gain:'Tăng cơ: tăng vai, ngực, tay, chân; giữ eo trong ngưỡng an toàn.',cut:'Giảm mỡ: giảm cân và vòng eo, giữ các số đo cơ để không mất sức mạnh.',v:'V-Taper: eo nhỏ lại, vai/ngực/tay rộng ra để thân trên hình chữ V.',health:'Duy trì: giữ các số đo ổn định, chỉ giảm eo nếu vượt ngưỡng.',strength:'Sức mạnh: giữ cân nặng, tăng nhẹ đùi; eo trong ngưỡng an toàn.'};
+const V38rows=[['waist_cm','Vòng eo'],['shoulder_cm','Vòng vai'],['chest_cm','Vòng ngực'],['arm_cm','Bắp tay'],['hip_cm','Vòng mông'],['thigh_cm','Vòng đùi'],['calf_cm','Bắp chân']];
+const V38tip={waist_cm:['Giảm mỡ bụng: thâm hụt calo nhẹ + cardio 20–25 phút (Lịch tập).','Giữ vòng eo ổn định.'],shoulder_cm:['Shoulder Press Machine, Machine Lateral Raise, Reverse Pec Deck.','Giữ.'],chest_cm:['Incline Machine Press, Machine Chest Press, Pec Deck Fly.','Giữ.'],arm_cm:['Preacher Curl Machine, Triceps Pushdown.','Giữ.'],hip_cm:['Hip Thrust Machine, Hip Abduction.','Giữ.'],thigh_cm:['Leg Press, Hack Squat Machine, Leg Extension.','Giữ.'],calf_cm:['Standing Calf Raise, Seated Calf Raise.','Giữ.']};
+function v38targets(d){const H=goalNumber(d.height_cm,50,260),mode=v38mode(d.goal||v3goal());if(!H)return null;const cur=k=>n(d[k]),t={};
+ const w=cur('waist_cm');if(w!==null)t.waist_cm=Math.min(w,Math.round(V38cap[mode]*H*10)/10);
+ const wt=t.waist_cm??w;
+ for(const [k] of V38rows){if(k==='waist_cm')continue;const c=cur(k);if(c===null)continue;const r=V38grow[mode][k];let x=c;if(r){x=r*H;if(mode==='v'&&k==='shoulder_cm'&&wt)x=Math.max(x,1.4*wt);x=Math.max(c,Math.round(x*10)/10)}t[k]=x}
+ return {H,mode,t}}
+function v38gap(d){const g=v38targets(d);if(!g)return '<p class="form-note">Nhập chiều cao để tính số đo mục tiêu.</p>';
+ const {H,mode,t}=g,cur=k=>n(d[k]);let up=[],down=[];
+ const body=V38rows.map(([k,label])=>{const c=cur(k);if(c===null)return `<tr><td>${label}</td><td colspan="3"><span class="goal-neutral">Chưa đo</span></td></tr>`;const x=t[k],dl=Math.round((x-c)*10)/10;if(dl>0)up.push(label.toLowerCase());if(dl<0)down.push(label.toLowerCase());
+  return `<tr><td>${label}</td><td>${nf(c)} cm</td><td><strong>${nf(x)} cm</strong></td><td class="${dl>0?'vf38-up':dl<0?'vf38-down':''}">${dl>0?'Cần tăng '+nf(dl):dl<0?'Cần giảm '+nf(-dl):'Giữ'}${dl?' cm':''}<small>${esc(V38tip[k][dl===0?1:0])}${k==='waist_cm'&&dl<-3?' Đi từng chặng, khoảng 3 cm mỗi 6 tháng, rồi đo lại.':''}</small></td></tr>`}).join('');
+ let wrow='';try{const a=autoGoal(d,state.profile||{}),tw=a.at(a.months).target_weight_kg,cw=n(d.weight_kg);if(tw!==null&&tw!==undefined&&cw!==null){const dl=roundGoal(tw-cw);wrow=`<tr><td>Cân nặng</td><td>${nf(cw)} kg</td><td><strong>${nf(tw)} kg</strong></td><td class="${dl>0?'vf38-up':dl<0?'vf38-down':''}">${dl>0?'Cần tăng '+nf(dl):dl<0?'Cần giảm '+nf(-dl):'Giữ'}${dl?' kg':''}<small>Mốc ${a.months} tháng (NIDDK 5%/6 tháng, tối đa theo lộ trình).</small></td></tr>`}}catch(e){}
+ return `<div class="vf38-gap"><p><strong>Chiều cao ${nf(H)} cm.</strong> ${V38desc[mode]}</p>${(up.length||down.length)?`<p class="vf38-sum">${up.length?'<b class="vf38-up">Cần tăng:</b> '+up.join(', ')+'. ':''}${down.length?'<b class="vf38-down">Cần giảm:</b> '+down.join(', ')+'.':''}</p>`:'<p class="vf38-sum">Nhập thêm số đo để biết cần tăng hoặc giảm chỗ nào.</p>'}<div class="table-scroll"><table class="data-table vf38-table"><thead><tr><th>Số đo</th><th>Hiện tại</th><th>Mục tiêu</th><th>Cần làm</th></tr></thead><tbody>${wrow}${body}</tbody></table></div>${v37ratios(d)}<p class="form-note">Eo mục tiêu ≤ ${nf(V38cap[mode]*100,0)}% chiều cao (NICE: dưới 0,5). Vai, ngực, tay, đùi, bắp chân là tỉ lệ tham khảo theo chiều cao do ứng dụng chọn, không phải chuẩn y khoa; số đo cơ đổi chậm nên đo lại mỗi 4 tuần.</p></div>`}
+v3comparison=function(){const d=v38data();return `<section class="card v3-section"><div class="section-head"><div><span class="tag">BODY TARGET</span><h3>SỐ ĐO MỤC TIÊU · ${esc(v3goal())}</h3><p>Theo ${trainingDays()} buổi/tuần · thời hạn ${esc(String(d.goal_months))} tháng</p></div></div>${v38gap(d)}${goalSources()}</section>`};
+v32preview=function(data){return v38gap(data)+goalSources()};
+// ---- Trang Số đo & tiến độ ----
+function v37howto(){return `<details class="vf37-how"><summary>Cách đo đúng (thước dây mềm, đứng thẳng, thả lỏng)</summary><ul><li><b>Vai:</b> vòng ngang phần rộng nhất của hai cơ delta.</li><li><b>Ngực:</b> ngang núm vú, thở ra bình thường.</li><li><b>Eo:</b> điểm giữa xương sườn cuối và mào chậu (cách đo WHO/NICE).</li><li><b>Mông:</b> phần rộng nhất.</li><li><b>Bắp tay:</b> giữa mỏm vai và khuỷu, tay thả lỏng.</li><li><b>Đùi:</b> giữa nếp bẹn và xương bánh chè.</li><li><b>Bắp chân:</b> chỗ to nhất, đứng đều hai chân.</li></ul><p class="form-note">Đo cùng một bên, cùng giờ, cùng thước. Đo 2 lần, chênh &gt;1 cm thì đo lại.</p></details>`}
 progressPage=function(){
  const rows=sorted('body_measurements','measured_on'),mk=ALLM.some(m=>m[0]===V3.metric)?V3.metric:'weight_kg',m=ALLM.find(x=>x[0]===mk),a=autoGoal(v32draft(),state.profile||{}),tgt=m[3]?n(state.profile?.[m[3]]):null,sel=rows.filter(r=>r.measured_on>=v3range());
  const f=(l,name,min,max)=>field(l,name,'number','',`min="${min}" max="${max}" step="0.1"`);
  const hist=rows.map(r=>`<tr><td>${dateNice(r.measured_on)}</td><td><strong>${nf(r.weight_kg)}</strong></td><td>${nf(r.shoulder_cm)}</td><td>${nf(r.chest_cm)}</td><td>${nf(r.waist_cm)}</td><td>${nf(r.hip_cm)}</td><td>${nf(r.arm_cm)}</td><td>${nf(r.thigh_cm)}</td><td>${nf(r.calf_cm)}</td><td>${nf(r.body_fat_pct)}</td><td>${del('body_measurements',r.id)}</td></tr>`);
- return `${pageHeader('Số đo & tiến độ','Theo dõi thay đổi cơ thể theo thời gian.',`<button class="btn btn-ghost btn-sm" data-action="export">${I('download','sm')} <span class="btn-label">Xuất dữ liệu</span></button>`)}${v3comparison()}<section class="card v3-section"><div class="section-head"><div><h3>Biểu đồ ${esc(m[1].toLowerCase())}</h3><p>${V3.months} tháng gần nhất · ${sel.length} lần đo</p></div></div><div class="pill-tabs">${ALLM.map(x=>`<button type="button" data-v3-metric="${x[0]}" class="${x[0]===mk?'active':''}">${x[1]}</button>`).join('')}</div><div class="chart-wrap">${v3chart(sel,mk,tgt,m[2])}</div></section><section class="card"><div class="section-head"><div><h3>Lịch sử chỉ số</h3><p>Kéo ngang để xem đủ cột.</p></div></div>${recordEmptyOrTable(hist,['Ngày','Kg','Vai','Ngực','Eo','Mông','Tay','Đùi','B.chân','Mỡ %',''])}</section><section class="card"><div class="card-head"><h3>Cập nhật số đo</h3><p>Không bắt buộc điền hết. Đo trong điều kiện giống nhau để so sánh.</p></div>${v37howto()}<form id="measurement-form" class="form-grid">${field('Ngày đo','measured_on','date',today(),'max="'+today()+'"',true)}${f('Cân nặng (kg)','weight_kg',20,400)}${f('Vòng vai (cm)','shoulder_cm',60,220)}${f('Vòng ngực (cm)','chest_cm',30,250)}${f('Vòng eo (cm)','waist_cm',30,250)}${f('Vòng mông (cm)','hip_cm',30,250)}${f('Bắp tay (cm)','arm_cm',15,100)}${f('Vòng đùi (cm)','thigh_cm',30,110)}${f('Bắp chân (cm)','calf_cm',20,70)}${f('Mỡ cơ thể (%)','body_fat_pct',1,70)}<label class="input-group span-all"><span class="field-label">Ghi chú</span><textarea class="textarea" name="note" maxlength="1000" placeholder="Thời điểm đo, thay đổi đáng chú ý…"></textarea></label><button class="btn btn-primary full span-all" type="submit">${I('plus','sm')} Lưu chỉ số mới</button></form></section><details class="card vf37-how"><summary>Bảng mốc 1 – 12 tháng</summary>${goalMilestoneTable(v32draft(),a)}</details>`;
-};
-// ---- Lưu: thêm số đo mới (đoạn RPC cũ giữ nguyên) ----
+ return `${pageHeader('Số đo & tiến độ','Theo dõi thay đổi cơ thể theo thời gian.',`<button class="btn btn-ghost btn-sm" data-action="export">${I('download','sm')} <span class="btn-label">Xuất dữ liệu</span></button>`)}${v3comparison()}<section class="card v3-section"><div class="section-head"><div><h3>Biểu đồ ${esc(m[1].toLowerCase())}</h3><p>${sel.length} lần đo trong ${V3.months} tháng</p></div></div><div class="pill-tabs">${ALLM.map(x=>`<button type="button" data-v3-metric="${x[0]}" class="${x[0]===mk?'active':''}">${x[1]}</button>`).join('')}</div><div class="pill-tabs">${goalPeriods.map(k=>`<button type="button" data-v3-month="${k}" class="${k===V3.months?'active':''}">${k} tháng</button>`).join('')}</div><div class="chart-wrap">${v3chart(sel,mk,tgt,m[2])}</div></section><section class="card"><div class="section-head"><div><h3>Lịch sử chỉ số</h3><p>Kéo ngang để xem đủ cột.</p></div></div>${recordEmptyOrTable(hist,['Ngày','Kg','Vai','Ngực','Eo','Mông','Tay','Đùi','B.chân','Mỡ %',''])}</section><section class="card"><div class="card-head"><h3>Cập nhật số đo</h3><p>Không bắt buộc điền hết.</p></div>${v37howto()}<form id="measurement-form" class="form-grid">${field('Ngày đo','measured_on','date',today(),'max="'+today()+'"',true)}${f('Cân nặng (kg)','weight_kg',20,400)}${f('Vòng vai (cm)','shoulder_cm',60,220)}${f('Vòng ngực (cm)','chest_cm',30,250)}${f('Vòng eo (cm)','waist_cm',30,250)}${f('Vòng mông (cm)','hip_cm',30,250)}${f('Bắp tay (cm)','arm_cm',15,100)}${f('Vòng đùi (cm)','thigh_cm',30,110)}${f('Bắp chân (cm)','calf_cm',20,70)}${f('Mỡ cơ thể (%)','body_fat_pct',1,70)}<label class="input-group span-all"><span class="field-label">Ghi chú</span><textarea class="textarea" name="note" maxlength="1000" placeholder="Thời điểm đo, thay đổi đáng chú ý…"></textarea></label><button class="btn btn-primary full span-all" type="submit">${I('plus','sm')} Lưu chỉ số mới</button></form></section><details class="card vf37-how"><summary>Bảng mốc 1 – 12 tháng (cân nặng, vòng eo)</summary>${goalMilestoneTable(v32draft(),a)}</details>`};
 const _asRecord=asRecord;
 asRecord=function(formId,data){const r=_asRecord(formId,data);if(formId==='measurement-form')for(const [k,t,u,pk,min,max] of V37metrics){const v=n(data[k]);if(v!==null&&(v<min||v>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);r[k]=v}return r};
 async function v37saveExtra(extra){if(!Object.keys(extra).length)return;for(const [k,t,u,pk,min,max] of V37metrics)if(k in extra&&(extra[k]<min||extra[k]>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);
  try{const rows=await tableGet('body_measurements',{measured_on:'eq.'+today()},'created_at.desc');if(rows&&rows.length)await tablePatch('body_measurements','id',rows[0].id,extra);else await tableInsert('body_measurements',{user_id:state.user.id,measured_on:today(),note:'Cập nhật từ Tổng quan',...extra})}
  catch(e){if(/column|schema|shoulder_cm|thigh_cm|calf_cm/i.test(errMsg(e)))throw Error('Chưa có cột số đo mới trong Supabase. Hãy chạy file supabase-v37-body-measurements.sql rồi thử lại.');throw e}}
-// ---- Sàng lọc an toàn (rút gọn theo PAR-Q+) và hạn chế vận động ----
-const V37parq=['Bác sĩ từng nói bạn có bệnh tim hoặc tăng huyết áp?','Bạn có đau/tức ngực khi nghỉ, khi vận động, hoặc trong tháng qua?','Bạn có chóng mặt, ngất, hoặc mất thăng bằng gần đây?','Bạn có bệnh mạn tính khác (tiểu đường, hen, thận, thần kinh…)?','Bạn đang dùng thuốc cho bệnh mạn tính hoặc huyết áp?','Bạn có vấn đề xương khớp/gân/cơ trở nặng khi vận động?','Bác sĩ từng dặn chỉ tập dưới giám sát chuyên môn?'];
-const V37avoid={shoulder:['Đau vai',['Seated Lateral Raise','Dumbbell Shoulder Press','Face Pull']],knee:['Đau gối',['Goblet Squat','Leg Press','Leg Extension']],back:['Đau lưng dưới',['Romanian Deadlift']]};
-const V37swap={'Goblet Squat':'Glute Bridge','Leg Press':'Glute Bridge','Leg Extension':'Standing Calf Raise','Romanian Deadlift':'Glute Bridge','Seated Lateral Raise':'Face Pull','Dumbbell Shoulder Press':'Face Pull'};
-function v37needsClearance(){const p=v37prefs().parq;return Array.isArray(p)&&p.some(Boolean)}
-function v37safetyCard(){const p=v37prefs(),ans=Array.isArray(p.parq)?p.parq:null;
- return `<section class="card v3-section"><div class="section-head"><div><span class="tag">SAFETY FIRST</span><h3>Sàng lọc an toàn trước khi tập</h3><p>Rút gọn theo PAR-Q+ (đối chiếu bản đầy đủ tại <a href="https://eparmedx.com/" target="_blank" rel="noopener noreferrer">eparmedx.com</a>). Câu trả lời chỉ lưu trên thiết bị này.</p></div></div><form id="vf37-prefs" class="vf37-parq">${V37parq.map((q,i)=>`<label class="vf37-q"><span>${i+1}. ${esc(q)}</span><select name="q${i}"><option value="">—</option><option value="0" ${ans&&ans[i]===false?'selected':''}>Không</option><option value="1" ${ans&&ans[i]===true?'selected':''}>Có</option></select></label>`).join('')}<div class="vf37-opts">${Object.entries(V37avoid).map(([k,[t]])=>`<label><input type="checkbox" name="avoid_${k}" ${p.avoid.includes(k)?'checked':''}> ${t} (đổi bài tương ứng)</label>`).join('')}</div>${selectField('Trọng tâm bổ sung','focus',[['none','Cân đối toàn thân'],['shoulder','Vai'],['legs','Đùi & bắp chân']],p.focus)}<button class="btn btn-primary" type="submit">${I('check','sm')} Lưu thiết lập an toàn</button></form>${v37needsClearance()?'<div class="alert">Bạn trả lời “Có” ít nhất một câu: nên hỏi bác sĩ hoặc chuyên gia vận động trước khi tăng cường độ. Ứng dụng đang đặt giáo án ở mức nhẹ (2 hiệp).</div>':ans?'<p class="form-note">Không có câu trả lời “Có”. Vẫn dừng tập nếu đau ngực, chóng mặt, khó thở bất thường hoặc đau nhói khớp.</p>':'<p class="form-note">Hãy trả lời đủ 7 câu để lưu.</p>'}</section>`}
-function v37coverage(plan){const groups=[['Ngực',/Ngực/],['Lưng',/Lưng/],['Vai',/Vai/],['Đùi & mông',/Đùi|mông/],['Bắp chân',/Bắp chân/],['Core',/Core/]],cnt=g=>plan.filter(d=>d.ex.some(t=>g[1].test((V3ex[t]||[])[1]||''))).length;
- return `<div class="vf37-cov">${groups.map(g=>{const c=cnt(g);return `<span class="vf37-chip ${c>=2?'ok':'low'}">${g[0]}: ${c} buổi/tuần</span>`}).join('')}</div><p class="form-note">WHO (2020) khuyến nghị tập tăng cơ ít nhất 2 ngày/tuần cho các nhóm cơ lớn; ACSM khuyến nghị tăng tải dần: khi làm được thêm 1–2 lần ở mục tiêu trong 2 buổi liên tiếp, tăng khoảng 2–10%. Chỉ báo đỏ = nhóm cơ chưa đạt 2 buổi/tuần (nhóm Bắp chân sẽ đạt khi chọn trọng tâm “Đùi & bắp chân”).</p>`}
-// ---- Thư viện bài tập mở rộng (video: chỉ mở trang tìm kiếm, không gán ID chưa kiểm chứng) ----
+// ---- An toàn: điền 1 lần, lưu và ẩn ----
+const V37avoid={shoulder:['Đau vai',['Shoulder Press Machine','Machine Lateral Raise','Seated Lateral Raise','Face Pull']],knee:['Đau gối',['Leg Press','Hack Squat Machine','Leg Extension','Goblet Squat']],back:['Đau lưng dưới',['Romanian Deadlift','Hip Thrust Machine']]};
+const V37swap={'Shoulder Press Machine':'Reverse Pec Deck','Machine Lateral Raise':'Reverse Pec Deck','Seated Lateral Raise':'Reverse Pec Deck','Face Pull':'Seated Cable Row','Leg Press':'Seated Leg Curl','Hack Squat Machine':'Seated Leg Curl','Leg Extension':'Seated Calf Raise','Goblet Squat':'Seated Leg Curl','Romanian Deadlift':'Seated Leg Curl','Hip Thrust Machine':'Seated Leg Curl'};
+function v37needsClearance(){return !!v37prefs().risk}
+function v37safetyCard(){const p=v37prefs();
+ if(p.saved&&!V38.edit)return `<p class="form-note vf38-safe">An toàn: đã lưu${p.risk?' · <b>nên hỏi bác sĩ trước khi tăng cường độ</b> (giáo án đang ở mức nhẹ)':''}${p.avoid.length?' · đã đổi bài cho: '+p.avoid.map(k=>V37avoid[k][0].toLowerCase()).join(', '):''} · <button type="button" class="vf38-link" data-v38-edit>Sửa</button></p>`;
+ return `<section class="card v3-section"><div class="section-head"><div><span class="tag">SAFETY</span><h3>An toàn trước khi tập</h3><p>Chọn nếu đúng với bạn, lưu một lần. Chỉ lưu trên thiết bị này (rút gọn theo PAR-Q+).</p></div></div><form id="vf37-prefs" class="vf37-parq"><label class="vf37-q"><input type="checkbox" name="risk_heart" ${p.risk?'checked':''}> <span>Bệnh tim/huyết áp, đau ngực hoặc chóng mặt khi vận động, hoặc có bệnh mạn tính/đang dùng thuốc</span></label><div class="vf37-opts">${Object.entries(V37avoid).map(([k,[t]])=>`<label><input type="checkbox" name="avoid_${k}" ${p.avoid.includes(k)?'checked':''}> ${t}</label>`).join('')}</div><button class="btn btn-primary" type="submit">${I('check','sm')} Lưu</button></form></section>`}
+function v37coverage(plan){const groups=[['Ngực',/Ngực/],['Lưng',/Lưng/],['Vai',/Vai/],['Tay',/Tay/],['Đùi & mông',/Đùi|Mông|mông/],['Bắp chân',/Bắp chân/],['Core',/Core/]],cnt=g=>plan.filter(d=>d.ex.some(t=>g[1].test((V3ex[t]||[])[1]||''))).length;
+ return `<div class="vf37-cov">${groups.map(g=>{const c=cnt(g);return `<span class="vf37-chip ${c>=2?'ok':'low'}">${g[0]}: ${c} buổi/tuần</span>`}).join('')}</div><p class="form-note">WHO (2020): tập tăng cơ cho các nhóm cơ lớn ít nhất 2 ngày/tuần. Chỉ báo đỏ = nhóm cơ chưa đủ 2 buổi (có thể do bạn chọn ít buổi/tuần).</p>`}
+// ---- Thư viện bài tập (ưu tiên máy). Video: chỉ gắn video ngắn qua bộ lọc YouTube dưới 4 phút ----
 Object.assign(V3ex,{
- 'Dumbbell Shoulder Press':[null,'Vai','push','Ngồi tựa lưng, đẩy tạ qua đầu, không ưỡn lưng; dừng nếu đau vai.'],
- 'Face Pull':[null,'Vai sau','pull','Kéo dây về mặt, khuỷu cao, bả vai kéo nhẹ về sau.'],
- 'Standing Calf Raise':[null,'Bắp chân','squat','Nhón gót hết biên độ, hạ chậm 2–3 giây, dừng ngắn ở đỉnh.'],
- 'Leg Extension':[null,'Đùi trước','squat','Chỉnh đệm sát cổ chân, duỗi gối có kiểm soát, không khóa gối.'],
- 'Glute Bridge':[null,'Mông & đùi sau','hinge','Chân rộng bằng hông, siết mông ở đỉnh, không ưỡn lưng.']});
-const _v3plan=v3plan;
-v3plan=function(){let plan=_v3plan();const p=v37prefs(),has=(d,t)=>d.ex.includes(t);
- plan=plan.map(d=>({...d,ex:[...d.ex]}));
- if(p.focus==='shoulder'){plan.forEach((d,i)=>{if(i<2){const k=d.ex.indexOf('Seated Lateral Raise');if(k<0&&!has(d,'Dumbbell Shoulder Press'))d.ex.splice(Math.max(0,d.ex.length-1),0,'Dumbbell Shoulder Press');if(i===0&&!has(d,'Face Pull'))d.ex.splice(Math.max(0,d.ex.length-1),0,'Face Pull')}})}
- if(p.focus==='legs'){plan.forEach((d,i)=>{if(i<2){if(!has(d,'Standing Calf Raise'))d.ex.splice(Math.max(0,d.ex.length-1),0,'Standing Calf Raise');if(i===1&&!has(d,'Leg Extension'))d.ex.splice(Math.max(0,d.ex.length-1),0,'Leg Extension')}})}
- const bad=new Set(p.avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
- plan=plan.map(d=>{const ex=[];for(const t of d.ex){const r=bad.has(t)?V37swap[t]:t;if(r&&!ex.includes(r))ex.push(r)}return {...d,ex,sets:v37needsClearance()?Math.min(d.sets,2):d.sets,cardio:v37needsClearance()?Math.min(d.cardio,15):d.cardio}});
- return plan};
+ 'Incline Machine Press':[null,'Ngực trên','push','Chỉnh ghế để tay cầm ngang ngực trên, đẩy ra trước không nhún vai.'],
+ 'Pec Deck Fly':[null,'Ngực','push','Khuỷu hơi gập, ép hai tay lại, hạ chậm; không kéo tay quá sau lưng.'],
+ 'Shoulder Press Machine':[null,'Vai','push','Lưng áp đệm, đẩy thẳng lên, không khóa khuỷu; dừng nếu đau vai.'],
+ 'Machine Lateral Raise':[null,'Vai giữa','raise','Khuỷu dẫn động, nâng đến ngang vai, hạ chậm.'],
+ 'Reverse Pec Deck':[null,'Vai sau','pull','Ngực áp đệm, kéo tay ra sau bằng vai sau, không dùng lưng.'],
+ 'Face Pull':[null,'Vai sau','pull','Kéo dây về mặt, khuỷu cao, bả vai kéo nhẹ ra sau.'],
+ 'Assisted Pull-up Machine':[null,'Lưng xô','pull','Chọn mức trợ lực để làm đủ reps, kéo khuỷu xuống, không đu người.'],
+ 'Straight-arm Pulldown':[null,'Lưng xô','pull','Tay gần thẳng, ép dây xuống đùi bằng xô, thân ổn định.'],
+ 'Chest-supported Row Machine':[null,'Lưng giữa','pull','Ngực áp đệm, kéo khuỷu ra sau, bóp bả vai 1 giây.'],
+ 'Hack Squat Machine':[null,'Đùi & mông','squat','Lưng và hông áp đệm, gối theo hướng mũi chân, không khóa gối.'],
+ 'Leg Extension':[null,'Đùi trước','squat','Đệm sát cổ chân, duỗi gối có kiểm soát, không khóa gối.'],
+ 'Seated Leg Curl':[null,'Đùi sau','hinge','Chỉnh đệm sát bắp chân, gập gối có kiểm soát.'],
+ 'Hip Thrust Machine':[null,'Mông','hinge','Siết mông ở đỉnh, cằm hơi cúi, không ưỡn lưng.'],
+ 'Hip Abduction Machine':[null,'Mông','squat','Lưng áp đệm, đẩy gối ra ngoài chậm, không bật.'],
+ 'Standing Calf Raise':[null,'Bắp chân','squat','Nhón gót hết biên độ, hạ chậm 2–3 giây.'],
+ 'Seated Calf Raise':[null,'Bắp chân','squat','Đệm đặt trên đùi, nhón gót hết biên độ, dừng ngắn ở đỉnh.'],
+ 'Preacher Curl Machine':[null,'Tay trước','curl','Cánh tay áp đệm, gập khuỷu chậm, không vung người.'],
+ 'Triceps Pushdown':[null,'Tay sau','push','Khuỷu sát thân, duỗi hết tay, không nhún vai.'],
+ 'Cable Crunch':[null,'Core','raise','Cuộn thân bằng bụng, hông cố định, thở ra khi gập.'],
+ 'Elliptical Trainer':[null,'Cardio','walk','Giữ nhịp vừa sức nói chuyện được, bám tay vịn nhẹ.'],
+ 'Rowing Machine':[null,'Cardio','walk','Đẩy chân trước, rồi kéo tay; lưng thẳng, nhịp đều.'],
+ 'Incline Treadmill Walk':[null,'Cardio','walk','Độ dốc 4–8%, đi nhanh, không bám chặt tay vịn.']});
+// ---- Giáo án theo mục tiêu: nhiều máy, 1–6 buổi/tuần ----
+const V38plan={
+ gain:{three:[['Toàn thân A',['Hack Squat Machine','Incline Machine Press','Lat Pulldown','Machine Lateral Raise','Plank']],['Toàn thân B',['Leg Press','Machine Chest Press','Seated Cable Row','Shoulder Press Machine','Cable Crunch']],['Toàn thân C',['Hip Thrust Machine','Pec Deck Fly','Assisted Pull-up Machine','Seated Leg Curl','Standing Calf Raise']]],five:[['Ngực & tay sau',['Incline Machine Press','Machine Chest Press','Pec Deck Fly','Machine Lateral Raise','Triceps Pushdown']],['Lưng & tay trước',['Lat Pulldown','Seated Cable Row','Straight-arm Pulldown','Reverse Pec Deck','Preacher Curl Machine']],['Chân',['Hack Squat Machine','Leg Press','Leg Extension','Seated Leg Curl','Standing Calf Raise']],['Vai & core',['Shoulder Press Machine','Machine Lateral Raise','Reverse Pec Deck','Cable Crunch','Plank']],['Mông & chân sau',['Hip Thrust Machine','Romanian Deadlift','Seated Leg Curl','Hip Abduction Machine','Seated Calf Raise']]]},
+ cut:{three:[['Toàn thân A',['Leg Press','Machine Chest Press','Lat Pulldown','Shoulder Press Machine','Plank']],['Toàn thân B',['Hack Squat Machine','Seated Cable Row','Pec Deck Fly','Seated Leg Curl','Cable Crunch']],['Toàn thân C',['Hip Thrust Machine','Incline Machine Press','Assisted Pull-up Machine','Machine Lateral Raise','Seated Calf Raise']]]},
+ v:{three:[['Lưng & vai A',['Lat Pulldown','Shoulder Press Machine','Leg Press','Reverse Pec Deck','Plank']],['Lưng & vai B',['Assisted Pull-up Machine','Machine Lateral Raise','Seated Leg Curl','Seated Cable Row','Cable Crunch']],['Lưng & vai C',['Straight-arm Pulldown','Incline Machine Press','Hack Squat Machine','Face Pull','Standing Calf Raise']]],five:[['Lưng xô & vai sau',['Lat Pulldown','Assisted Pull-up Machine','Straight-arm Pulldown','Reverse Pec Deck','Face Pull']],['Vai & ngực',['Shoulder Press Machine','Machine Lateral Raise','Incline Machine Press','Pec Deck Fly','Triceps Pushdown']],['Chân & core',['Leg Press','Seated Leg Curl','Standing Calf Raise','Cable Crunch','Plank']],['Lưng dày & vai',['Chest-supported Row Machine','Seated Cable Row','Machine Lateral Raise','Reverse Pec Deck','Preacher Curl Machine']],['Chân & mông',['Hack Squat Machine','Hip Thrust Machine','Leg Extension','Seated Calf Raise','Cable Crunch']]]},
+ health:{three:[['Toàn thân A',['Leg Press','Machine Chest Press','Lat Pulldown','Plank']],['Toàn thân B',['Seated Leg Curl','Shoulder Press Machine','Seated Cable Row','Cable Crunch']],['Toàn thân C',['Leg Extension','Incline Machine Press','Chest-supported Row Machine','Seated Calf Raise']]]},
+ strength:{three:[['Sức mạnh A',['Leg Press','Machine Chest Press','Lat Pulldown','Romanian Deadlift','Plank']],['Sức mạnh B',['Hack Squat Machine','Shoulder Press Machine','Seated Cable Row','Seated Leg Curl','Cable Crunch']],['Sức mạnh C',['Leg Press','Incline Machine Press','Chest-supported Row Machine','Hip Thrust Machine','Plank']]]}
+};
+const V38cardio=['Treadmill Walking','Elliptical Trainer','Stationary Bike','Rowing Machine','Incline Treadmill Walk'];
+v3plan=function(){const mode=v3mode(),b=v3body(),begin=state.profile?.training_level!=='experienced',days=trainingDays(),low=begin||v37needsClearance()||b.bmi===null||b.bmi>=30||b.bmi<18.5,P=V38plan[mode],five=P.five||P.three;
+ let s=days===1?[P.three[0]]:days===2?P.three.slice(0,2):days===3?P.three:five.slice(0,Math.min(days,5));
+ if(days===6)s=[...five,['Cardio & phục hồi',['Plank','Cable Crunch']]];
+ const bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[])),cl=v37needsClearance(),fat=mode==='cut'||mode==='v';
+ return s.map(([name,ex],i)=>{const list=[];for(const t of ex){const r=bad.has(t)?V37swap[t]:t;if(r&&!list.includes(r))list.push(r)}
+  const cardio=b.bmi>=30?'Stationary Bike':V38cardio[(fat?i+1:0)%(fat?V38cardio.length:1)];
+  return {name,ex:[...list,cardio],sets:low?2:mode==='strength'?4:3,reps:mode==='strength'&&!low?6:mode==='cut'&&!low?12:10,cardio:cl?10:low?15:fat?25:20}})};
+// ---- Video ngắn theo mục tiêu ----
+v3video=function(title){const v=V3ex[title];if(!v)return '';const tag={gain:'hypertrophy',cut:'fat loss workout',v:'v taper wide back',health:'beginner',strength:'strength training'}[v3mode()],link='https://www.youtube.com/results?search_query='+encodeURIComponent(`${title} ${tag} form`)+'&sp=EgIYAQ%3D%3D';
+ return `<section class="video-panel v3-section"><h3>${esc(title)} · VIDEO NGẮN</h3><p>${esc(v[3])}</p>${v[0]?`<iframe title="${esc(title)}" src="https://www.youtube-nocookie.com/embed/${v[0]}?end=240&rel=0" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}<a href="${link}" target="_blank" rel="noopener noreferrer">Xem video ngắn (dưới 4 phút) phù hợp mục tiêu “${esc(v3goal())}”</a></section>`};
 const _v3workouts=v3workouts;
 v3workouts=function(){const html=_v3workouts(),at=html.indexOf('<section class="card v3-section">'),plan=v3plan();return at<0?html:html.slice(0,at)+v37safetyCard()+html.slice(at)+`<section class="card v3-section"><div class="section-head"><div><span class="tag">PROGRAM CHECK</span><h3>Độ phủ nhóm cơ trong tuần</h3></div></div>${v37coverage(plan)}</section>`};
 workoutsPage=v3workouts;
-// ---- Chỉ số năng lượng & protein tham khảo (nam, Mifflin–St Jeor) ----
+// ---- Năng lượng & protein ----
 function v37energy(){const b=v3body(),age=n(state.profile?.age_years),h=n(state.profile?.height_cm);if(!b.w||!h||!age)return '<p class="form-note">Nhập tuổi, chiều cao, cân nặng để xem mức năng lượng và protein tham khảo.</p>';
  const bmr=10*b.w+6.25*h-5*age+5,d=trainingDays(),af=d<=2?1.375:d<=4?1.55:1.725,tdee=bmr*af,mode=v3mode(),adj=mode==='cut'||mode==='v'?-Math.min(500,tdee*.2):mode==='gain'?Math.min(300,tdee*.1):0,p1=1.6*b.w,p2=2.2*b.w;
- return `<div class="vf37-ratios"><div class="vf37-ratio"><span>BMR (Mifflin–St Jeor)</span><strong>${nf(bmr,0)} kcal</strong><small>Ước tính năng lượng khi nghỉ.</small></div><div class="vf37-ratio"><span>Duy trì ~${nf(tdee,0)} kcal</span><strong>${nf(tdee+adj,0)} kcal/ngày</strong><small>${adj<0?'Thâm hụt tối đa 500 kcal hoặc 20%.':adj>0?'Dư nhẹ tối đa 300 kcal hoặc 10%.':'Giữ cân bằng năng lượng.'}</small></div><div class="vf37-ratio"><span>Protein</span><strong>${nf(p1,0)}–${nf(p2,0)} g/ngày</strong><small>1,6–2,2 g/kg khi tập tạ (tổng quan Morton 2018). Bệnh thận: hỏi bác sĩ.</small></div></div><p class="form-note">Ước tính, sai số lớn giữa từng người; theo dõi cân nặng 2–3 tuần rồi chỉnh. Không dùng cho người dưới 18 tuổi, phụ nữ mang thai hoặc người có bệnh chuyển hóa.</p>`}
+ return `<div class="vf37-ratios"><div class="vf37-ratio"><span>BMR (Mifflin–St Jeor)</span><strong>${nf(bmr,0)} kcal</strong><small>Năng lượng khi nghỉ.</small></div><div class="vf37-ratio"><span>Duy trì ~${nf(tdee,0)} kcal</span><strong>${nf(tdee+adj,0)} kcal/ngày</strong><small>${adj<0?'Thâm hụt tối đa 500 kcal hoặc 20%.':adj>0?'Dư nhẹ tối đa 300 kcal hoặc 10%.':'Giữ cân bằng năng lượng.'}</small></div><div class="vf37-ratio"><span>Protein</span><strong>${nf(p1,0)}–${nf(p2,0)} g/ngày</strong><small>1,6–2,2 g/kg khi tập tạ. Bệnh thận: hỏi bác sĩ.</small></div></div><p class="form-note">Ước tính, sai số lớn giữa từng người; theo dõi cân nặng 2–3 tuần rồi chỉnh. Không dùng cho người dưới 18 tuổi, phụ nữ mang thai hoặc người có bệnh chuyển hóa.</p>`}
 const _v3wellness=v3wellness;
 v3wellness=function(){return _v3wellness()+`<section class="card v3-section"><div class="section-head"><div><span class="tag">ENERGY</span><h3>Năng lượng & protein tham khảo</h3></div></div>${v37energy()}</section>`};
-document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='vf37-prefs')return;e.stopImmediatePropagation();e.preventDefault();const d=values(f),parq=V37parq.map((q,i)=>d['q'+i]===''?null:d['q'+i]==='1');if(parq.includes(null)){toast('Hãy trả lời đủ 7 câu.',true);return}v37setPrefs({parq,avoid:Object.keys(V37avoid).filter(k=>d['avoid_'+k]),focus:d.focus||'none'});state.programDay=1;render();toast('Đã lưu thiết lập an toàn.')},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='vf37-prefs')return;e.stopImmediatePropagation();e.preventDefault();const d=values(f);v37setPrefs({saved:true,risk:!!d.risk_heart,avoid:Object.keys(V37avoid).filter(k=>d['avoid_'+k])});V38.edit=false;state.programDay=1;render();toast('Đã lưu. Phần an toàn được ẩn gọn.')},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-v38-edit]')){V38.edit=true;render()}});
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';

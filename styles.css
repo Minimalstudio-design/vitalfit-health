@@ -83,3 +83,12 @@ body{background:#030906 url('neon-grid.webp') center/cover fixed;color:var(--ink
 .vf37-chip.ok{background:#e6f7ee;color:#1d6b45;border-color:#bfe6cf}.vf37-chip.low{background:#fdeceb;color:#a33a32;border-color:#f3c5c1}
 .table-scroll{overflow-x:auto}.data-table{min-width:640px}
 @media(max-width:900px){.vf37-layout{grid-template-columns:1fr}.vf37-layout .body-goal-side{order:2}.vf37-q{grid-template-columns:1fr 90px}.vf37-sl{grid-template-columns:70px 1fr 56px}}
+
+/* ===== V3.8: bảng tăng/giảm theo mục tiêu, an toàn gọn ===== */
+.vf38-gap{display:grid;gap:12px}.vf38-sum{font-size:14px}
+.vf38-up{color:#1d6b45;font-weight:800}.vf38-down{color:#b3402f;font-weight:800}
+.vf38-table small{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.35;margin-top:2px}
+.vf38-table td:last-child{min-width:200px}
+.vf38-gap .vf37-ratio{background:#f3f7f4;border-color:var(--line)}.vf38-gap .vf37-ratio span,.vf38-gap .vf37-ratio small{color:var(--muted)}.vf38-gap .vf37-ratio strong{color:var(--ink)}
+.vf38-safe{padding:6px 2px}.vf38-link{background:none;border:0;color:var(--green);font-weight:800;text-decoration:underline;padding:0}
+.vf37-q{grid-template-columns:auto 1fr;justify-content:start}
