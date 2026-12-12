@@ -117,8 +117,14 @@ async function login(email,password){
   sessionSave({...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)});
   return data.user;
 }
-async function signup(email,password,full_name){return request(`${BASE}/auth/v1/signup`,'POST',{email,password,data:{full_name}})}
-async function sendPasswordReset(email){return request(`${BASE}/auth/v1/recover`,'POST',{email})}
+async function signup(email,password,full_name){
+  const redirect = encodeURIComponent('https://minimalstudio-design.github.io/vitalfit-health/');
+  return request(`${BASE}/auth/v1/signup?redirect_to=${redirect}`,'POST',{email,password,data:{full_name}})
+}
+async function sendPasswordReset(email){
+  const redirect = encodeURIComponent('https://minimalstudio-design.github.io/vitalfit-health/');
+  return request(`${BASE}/auth/v1/recover?redirect_to=${redirect}`,'POST',{email})
+}
 async function setNewPassword(password){return request(`${BASE}/auth/v1/user`,'PUT',{password},await token())}
 async function logout(){
   if(state.mode==='live'&&isConfigured&&sessionRead()){try{await request(`${BASE}/auth/v1/logout`,'POST',{},await token())}catch{/* local logout always */}}
