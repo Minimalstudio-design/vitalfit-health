@@ -40,3 +40,21 @@ body{background:#030906 url('neon-grid.webp') center/cover fixed;color:var(--ink
 
 /* V3.2 automatic goal preview */
 .v32-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#39ff99;border-bottom:1px solid #24553a;padding:10px 0}.v32-status span{color:#b3cbbc;font-size:12px}.v32-renew{display:flex;align-items:center;gap:10px;font-size:13px;color:#d5eadc;min-height:44px}.v32-renew input{width:19px;height:19px;accent-color:#39ff99;flex-shrink:0}#v32-preview .v3-metric span{overflow-wrap:anywhere}#v32-preview .v3-metrics{margin:12px 0}#v32-preview{min-width:0}.v32-status strong{font-size:13px}
+
+/* V3.3 explicit goal values */
+.v3-metric .v33-target{display:block;font-size:clamp(17px,2vw,24px);line-height:1.2;color:#39ff99;font-weight:850;overflow-wrap:anywhere;margin:4px 0}.v3-metric .v33-goal-label{display:block;font-size:10px;letter-spacing:.06em;color:#b6cdbf;font-weight:750;margin-top:7px}.v3-metric{min-width:0;overflow-wrap:anywhere}
+
+
+/* V3.4 automatic milestones and flat tracker figure */
+.v33-target.positive,.v3-metric .positive,.v34-chip.positive strong,.v34-chip.positive small{color:#5bffae!important}
+.v33-target.negative,.v3-metric .negative,.v34-chip.negative strong,.v34-chip.negative small{color:#ff7b7b!important}
+.v34-body-wrap{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:18px;border:1px solid #24553a;background:#0b1e14;border-radius:16px;padding:16px;margin:14px 0 16px}
+.v34-body-figure{display:flex;align-items:center;justify-content:center;border:1px solid #1e4631;border-radius:14px;background:linear-gradient(180deg,#0d2418,#08130d)}
+.v34-body-figure svg{width:100%;max-width:250px;height:auto;color:#bfe8cd}
+.v34-body-figure text{fill:#b7d7c2;font-size:10px;font-weight:700}
+.v34-pin line{stroke:#476857;stroke-width:2.6}.v34-pin circle{fill:#476857}.v34-pin.active line,.v34-pin.active circle{stroke:#39ff99;fill:#39ff99}.v34-pin.negative.active line,.v34-pin.negative.active circle{stroke:#ff7b7b;fill:#ff7b7b}.v34-pin.positive.active line,.v34-pin.positive.active circle{stroke:#5bffae;fill:#5bffae}
+.v34-body-copy{display:grid;gap:10px;align-content:start}.v34-body-copy h4{font-size:22px}.v34-body-copy p{color:#b3cbbc;margin:0}
+.v34-chip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.v34-chip{border:1px solid #24553a;background:#10251a;border-radius:12px;padding:12px;display:grid;gap:4px}.v34-chip.active{border-color:#39ff99;box-shadow:0 0 0 1px #39ff9940 inset}.v34-chip strong{font-size:14px;color:#39ff99}.v34-chip span{color:#eafaf0;font-weight:700;font-size:12px}.v34-chip small{color:#b3cbbc;font-size:11px}
+@media(max-width:900px){.v34-body-wrap{grid-template-columns:1fr}.v34-body-figure svg{max-width:210px}}
+

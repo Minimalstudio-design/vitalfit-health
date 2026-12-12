@@ -411,7 +411,7 @@ function v3body(){let w=n(lastMetric('weight_kg')),h=n(state.profile?.height_cm)
 function v3targets(){const p=state.profile||{};const b=v3body(),mode=v3mode(),suggest=b.w&&b.bmi>=25&&['cut','v'].includes(mode)?Math.round(b.w*0.95*10)/10:null;return `<section class="card v3-section"><div class="section-head"><div><h3>Mục tiêu hình thể cá nhân</h3><p>Không có số đo lý tưởng chung cho mọi nam giới. Tự đặt mục tiêu thực tế; để trống nếu chưa biết.</p></div><span class="tag">BODY GOALS</span></div><form id="v3-targets" class="form-grid">${field('Tuổi (18+)','age_years','number',p.age_years,'min="18" max="100" step="1"')}${field('Thời hạn (tháng)','goal_months','number',p.goal_months||6,'min="1" max="12" step="1"')}${V3metrics.map(([k,t,u,pk,min,max])=>field('Mục tiêu '+t.toLowerCase()+' ('+u+')',pk,'number',p[pk],`min="${min}" max="${max}" step="0.1"`)).join('')}<button class="btn btn-primary span-all" type="submit">${I('check','sm')} Lưu mục tiêu cơ thể</button></form>${suggest?`<div class="alert">Mốc cân nặng ban đầu để cân nhắc: ${nf(suggest)} kg (giảm khoảng 5% nếu phù hợp; không phải cân nặng lý tưởng). <button type="button" class="btn btn-ghost btn-sm" data-v3-suggest="${suggest}">Dùng mốc này</button></div>`:''}<p class="form-note">Không tự suy ra tỷ lệ mỡ từ BMI. Nhập kết quả đo bằng cùng phương pháp; mục tiêu mỡ chỉ là lựa chọn cá nhân, không phải chẩn đoán.</p></section>`}
 function v3range(){const d=new Date();d.setMonth(d.getMonth()-V3.months);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function v3chart(rows,k,target,unit){const a=rows.filter(r=>n(r[k])!==null).sort((a,b)=>a.measured_on.localeCompare(b.measured_on));if(!a.length)return empty('Chưa có số đo trong khoảng thời gian đã chọn.');const nums=a.map(r=>Number(r[k]));if(n(target)!==null)nums.push(Number(target));let min=Math.min(...nums),max=Math.max(...nums),pad=Math.max(1,(max-min)*.18);min-=pad;max+=pad;const t0=Date.parse(v3range()),t1=Date.parse(today()),x=r=>55+535*Math.max(0,Math.min(1,(Date.parse(r.measured_on)-t0)/Math.max(1,t1-t0))),y=v=>20+145*(max-Number(v))/(max-min);return `<svg class="vf-chart" role="img" aria-label="Biểu đồ số đo thực tế và mục tiêu" viewBox="0 0 640 210">${[0,.25,.5,.75,1].map(t=>`<line x1="55" x2="590" y1="${20+145*t}" y2="${20+145*t}" stroke="#244535"/><text x="48" y="${24+145*t}" fill="#a8c5b5" text-anchor="end" font-size="11">${nf(max-(max-min)*t)}</text>`).join('')}${n(target)!==null?`<line x1="55" x2="590" y1="${y(target)}" y2="${y(target)}" stroke="#f0c76b" stroke-dasharray="7 5" stroke-width="2"/>`:''}<polyline points="${a.map(r=>`${x(r)},${y(r[k])}`).join(' ')}" fill="none" stroke="#36f192" stroke-width="3"/>${a.map(r=>`<circle cx="${x(r)}" cy="${y(r[k])}" r="3.5" fill="#36f192"><title>${dateNice(r.measured_on)}: ${nf(r[k])} ${unit}</title></circle>`).join('')}<text x="55" y="190" fill="#a8c5b5" font-size="12">${dateNice(v3range())}</text><text x="590" y="190" fill="#a8c5b5" text-anchor="end" font-size="12">${dateNice(today())}</text></svg>`}
-function v3comparison(){const rows=state.records.body_measurements.filter(r=>r.measured_on>=v3range()&&r.measured_on<=today()),m=V3metrics.find(x=>x[0]===V3.metric)||V3metrics[0];const b=v3body();return `<section class="card v3-section"><div class="section-head"><div><span class="tag">MALE BODY TRACKER</span><h3>${esc(v3goal())}</h3><p>Thời hạn mục tiêu: ${state.profile?.goal_months?nf(state.profile.goal_months,0)+' tháng':'chưa đặt'}</p><p>${b.h?nf(b.h)+' cm':'Chưa có chiều cao'} · ${b.w?nf(b.w)+' kg':'Chưa có cân nặng'} · BMI ${nf(b.bmi)} (tham khảo, không đo tỷ lệ mỡ)</p></div><button class="btn btn-ghost btn-sm" data-nav="dashboard">Đặt mục tiêu</button></div><div class="pill-tabs">${[1,3,6,9,12].map(k=>`<button data-v3-month="${k}" class="${k===V3.months?'active':''}">${k} tháng</button>`).join('')}</div><div class="v3-metrics">${v32heightCard()}${V3metrics.map(([k,t,u,pk])=>{const actual=lastMetric(k),target=state.profile?.[pk],diff=n(actual)!==null&&n(target)!==null?Number(target)-Number(actual):null;const start=rows.filter(r=>n(r[k])!==null).sort((a,b)=>a.measured_on.localeCompare(b.measured_on));const change=start.length>1?Number(start.at(-1)[k])-Number(start[0][k]):null;return `<button type="button" class="v3-metric ${k===V3.metric?'selected':''}" data-v3-metric="${k}"><small>${t}</small><strong>${nf(actual)} ${u}</strong><span>Mục tiêu: ${n(target)===null?'Theo dõi thực tế':nf(target)+' '+u}</span><span>Còn thay đổi: ${diff===null?'—':(diff>0?'+':'')+nf(diff)+' '+u}</span><span>Trong kỳ: ${change===null?'—':(change>0?'+':'')+nf(change)+' '+u}</span></button>`}).join('')}</div><div class="v3-legend"><span>● Thực tế: ${m[1]}</span><span>┄ Mục tiêu cá nhân</span></div><div class="chart-wrap">${v3chart(rows,m[0],state.profile?.[m[3]],m[2])}</div><p class="form-note">Mốc tháng lọc lịch sử đo thật, không tạo số liệu tương lai. Mục tiêu tự động là mốc tham khảo và giữ nguyên đến khi tạo lại. Vòng ngực, eo, tay, mông và mỡ cần được đo trước khi so sánh.</p></section>`}
+function v3comparison(){const rows=state.records.body_measurements.filter(r=>r.measured_on>=v3range()&&r.measured_on<=today()),m=V3metrics.find(x=>x[0]===V3.metric)||V3metrics[0];const b=v3body(),draft=v32draft(),auto=autoGoal(draft,state.profile||{});return `<section class="card v3-section"><div class="section-head"><div><span class="tag">MALE BODY TRACKER</span><h3>${esc(v3goal())}</h3><p>Thời hạn mục tiêu: ${state.profile?.goal_months?nf(state.profile.goal_months,0)+' tháng':'chưa đặt'}</p><p>${b.h?nf(b.h)+' cm':'Chưa có chiều cao'} · ${b.w?nf(b.w)+' kg':'Chưa có cân nặng'} · BMI ${nf(b.bmi)} (tham khảo, không đo tỷ lệ mỡ)</p></div><button class="btn btn-ghost btn-sm" data-nav="dashboard">Đặt mục tiêu</button></div><div class="pill-tabs">${[1,3,6,9,12].map(k=>`<button data-v3-month="${k}" class="${k===V3.months?'active':''}">${k} tháng</button>`).join('')}</div><div class="v3-metrics">${v32heightCard()}${V3metrics.map(([k,t,u,pk])=>{const x=v33target(draft,auto,k,pk),actual=x.actual,target=x.target,diff=x.diff;const start=rows.filter(r=>n(r[k])!==null).sort((a,b)=>a.measured_on.localeCompare(b.measured_on));const change=start.length>1?Number(start.at(-1)[k])-Number(start[0][k]):null;return `<button type="button" class="v3-metric ${k===V3.metric?'selected':''}" data-v3-metric="${k}"><small>${t}</small><strong>${nf(actual)} ${u}</strong><span class="v33-goal-label">${x.reference?'MỐC THAM CHIẾU':'MỤC TIÊU'}${target!==null&&n(state.profile?.[pk])!==target?' · CHƯA LƯU':''}</span><strong class="v33-target">${v33targetLabel(x,u)}</strong><span>Còn thay đổi: ${x.reference?'Theo dõi':diff===null?'—':(diff>0?'+':'')+nf(diff)+' '+(u==='%'?'điểm %':u)}</span><span>Trong kỳ: ${change===null?'—':(change>0?'+':'')+nf(change)+' '+u}</span></button>`}).join('')}</div><div class="v3-legend"><span>● Thực tế: ${m[1]}</span><span>┄ Mục tiêu / mốc tham chiếu</span></div><div class="chart-wrap">${v3chart(rows,m[0],auto.values[m[3]],m[2])}</div><p class="form-note">Mốc tháng lọc lịch sử đo thật, không tạo số liệu tương lai. Mục tiêu tự động là mốc tham khảo và giữ nguyên đến khi tạo lại; mốc chưa lưu cần bấm Lưu tất cả ở trên. Vòng ngực, eo, tay, mông và mỡ cần được đo trước khi so sánh.</p></section>`}
 const V3ex={
  'Lat Pulldown':['JGeRYIZdojU','Lưng xô','pull','Kéo khuỷu tay xuống, không giật người.'],
  'Seated Cable Row':['sP_4vybjVJs','Lưng giữa','pull','Giữ thân ổn định, kéo tay về gần eo.'],
@@ -472,34 +472,32 @@ function autoGoal(data,p={}){
  const key='v32|'+goal+'|'+months,renew=data.renew_goal==='on'||p.auto_goal_key!==key;
  const values=Object.fromEntries(V3metrics.map(x=>[x[3],null]));
  const bmi=h>0&&w>0?w/(h/100)**2:null,ratio=h>0&&waist>0?waist/h:null;
- const round=v=>Math.round(v*10)/10;
- const assign=(k,v)=>{const m=V3metrics.find(x=>x[3]===k);if(Number.isFinite(v)&&v>=m[4]&&v<=m[5])values[k]=round(v)};
- let note='Mốc theo dõi tham khảo, không phải dự báo hay hình thể lý tưởng.';
- const adult=age>=20&&age<=100&&h>=50&&h<=260&&w>=20&&w<=400&&bmi>=18.5;
- const highWaist=ratio!==null&&ratio>=.5;
+ const assign=(k,v)=>{const m=V3metrics.find(x=>x[3]===k);if(Number.isFinite(v)&&v>=m[4]&&v<=m[5])values[k]=Math.round(v*10)/10};
+ const adult=age>=20&&age<=100&&h>=50&&h<=260&&w>=20&&w<=400&&bmi>=18.5&&bmi<35;
+ const validWaist=ratio!==null&&ratio>=.4&&ratio<.8;
  const cut=goal==='Giảm mỡ'||goal==='V-Taper & giảm mỡ',gain=goal==='Tăng cơ & cải thiện sức khỏe',v=goal==='V-Taper & giảm mỡ';
- if(adult){
-   if(cut&&highWaist&&bmi>=25){assign('target_weight_kg',Math.max(18.5*(h/100)**2,w*(1-.05*Math.min(months,6)/6)));note+=' Mốc cân nặng giảm tối đa khoảng 5% cho giai đoạn đầu, nếu phù hợp.';}
-   else if(gain&&bmi<25&&ratio!==null&&ratio>=.4&&ratio<.5){assign('target_weight_kg',w*(1+.02*Math.min(months,6)/6));}
-   else if(bmi<25&&ratio!==null&&ratio>=.4&&ratio<.5&&goal!=='Khác'){assign('target_weight_kg',w);}
-   if(cut&&highWaist&&bmi<35){assign('target_waist_cm',Math.max(h*.5,waist-Math.min(3,months*.5)));}
-   else if(ratio!==null&&ratio>=.4&&ratio<.5&&goal!=='Khác'){assign('target_waist_cm',waist);}
-   if((gain||v)&&ratio!==null&&ratio>=.4&&bmi<35){
-     const c=n(data.chest_cm),a=n(data.arm_cm);if(c!==null)assign('target_chest_cm',c+Math.min(2,months/3));if(a!==null)assign('target_arm_cm',a+Math.min(1,months/6));
-     note+=' Mốc ngực/tay là bước theo dõi tự chọn của ứng dụng, không dự đoán tăng cơ.';
-   }
-   // Body fat and hips have no universal numerical target; keep tracking actual measurements.
-   if(ratio!==null&&ratio<.4)note+=' Tỷ lệ eo/chiều cao thấp: kiểm tra lại phép đo; không tự đặt mục tiêu giảm thêm.';
- }else{note+=' Chưa đủ dữ liệu người trưởng thành từ 20 tuổi hoặc BMI thấp; không tự đặt mốc thay đổi cân nặng/số đo.';}
- if(!renew){for(const m of V3metrics)values[m[3]]=n(p[m[3]]);note='Giữ nguyên mốc đã lưu để theo dõi tiến độ. Chọn tạo lại nếu muốn tính từ số đo hiện tại.';}
- return {values,key,renew,note,bmi,ratio};
+ let note='Mốc đề xuất là tham khảo, không phải hình thể chuẩn hoặc dự báo kết quả. Mốc tham chiếu chỉ dùng để so sánh, không phải yêu cầu duy trì.';
+ if(adult&&validWaist){
+   // Measured values are the initial reference; changes are proposed only when applicable.
+   for(const [k,,,pk] of V3metrics){const actual=n(data[k]);if(actual!==null)assign(pk,actual);}
+   if(cut&&ratio>=.5&&bmi>=25){assign('target_weight_kg',Math.max(18.5*(h/100)**2,w*(1-.05*Math.min(months,6)/6)));}
+   else if(gain&&bmi<25&&ratio<.5){assign('target_weight_kg',w*(1+.02*Math.min(months,6)/6));}
+   if(cut&&ratio>=.5){assign('target_waist_cm',Math.max(h*.5,waist-Math.min(3,months*.5)));}
+   if(gain||v){const c=n(data.chest_cm),a=n(data.arm_cm);if(c!==null)assign('target_chest_cm',c+Math.min(2,months/3));if(a!==null)assign('target_arm_cm',a+Math.min(1,months/6));}
+   note+=' Mốc ngực/tay là bước theo dõi quy ước; mông và % mỡ dùng mốc đo ban đầu, không suy ra từ BMI.';
+ }else{note+=' Thiếu dữ liệu phù hợp để tự đề xuất tăng/giảm (tuổi từ 20, chiều cao, cân nặng, eo); chỉ hiển thị mốc tham chiếu đã đo. Nếu chỉ số bất thường, nên hỏi chuyên gia.';}
+ if(!renew){for(const m of V3metrics){const saved=n(p[m[3]]);if(saved!==null)values[m[3]]=saved;}note+=' Giữ mốc đã lưu và bổ sung các mốc còn trống khi đủ dữ liệu.';}
+ const pending=renew||V3metrics.some(m=>n(p[m[3]])!==values[m[3]]);
+ return {values,key,renew,pending,note,bmi,ratio};
 }
+function v33target(data,auto,k,pk){const actual=n(data[k]),target=auto.values[pk];return {actual,target,shown:target??actual,reference:target===null||k==='hip_cm'||k==='body_fat_pct',diff:target!==null&&actual!==null?target-actual:null};}
+function v33targetLabel(t,u){return t.shown===null?'Chưa nhập số đo':nf(t.shown)+' '+u;}
 function v32draft(){const p=state.profile||{};return {...Object.fromEntries(V3metrics.map(m=>[m[0],lastMetric(m[0])])),height_cm:p.height_cm,age_years:p.age_years,goal:p.goal||goalOptions[0],goal_months:p.goal_months||6};}
-function v32preview(data){const a=autoGoal(data,state.profile||{}),h=n(data.height_cm);return `<div class="v32-status"><strong>${a.renew?'MỤC TIÊU ĐỀ XUẤT · CHƯA LƯU':'MỤC TIÊU ĐÃ LƯU'}</strong><span>BMI ${nf(a.bmi)} · Eo/chiều cao ${nf(a.ratio,2)}</span></div><div class="v3-metrics"><div class="v3-metric"><small>Chiều cao</small><strong>${nf(h)} cm</strong><span>Chỉ số tham chiếu</span><span>Không đặt mục tiêu tăng/giảm</span></div>${V3metrics.map(([k,t,u,pk])=>{const actual=n(data[k]),target=a.values[pk],diff=actual!==null&&target!==null?target-actual:null;return `<div class="v3-metric"><small>${t}</small><strong>${nf(actual)} ${u}</strong><span>Mốc: ${target===null?'Theo dõi thực tế':nf(target)+' '+u}</span><span>${diff===null?'Chưa đặt mức thay đổi':diff===0?'Duy trì':(diff>0?'+':'')+nf(diff)+' '+u}</span></div>`}).join('')}</div><p class="form-note">${esc(a.note)} Vòng mông và % mỡ theo dõi bằng kết quả đo; không suy từ BMI. Không áp dụng mốc giảm cân khi có chống chỉ định hoặc rối loạn ăn uống.</p>`;}
+function v32preview(data){const a=autoGoal(data,state.profile||{}),h=n(data.height_cm);return `<div class="v32-status"><strong>${a.pending?'MỤC TIÊU ĐỀ XUẤT · CHƯA LƯU':'MỤC TIÊU / MỐC ĐÃ LƯU'}</strong><span>BMI ${nf(a.bmi)} · Eo/chiều cao ${nf(a.ratio,2)}</span></div><div class="v3-metrics"><div class="v3-metric"><small>Chiều cao</small><strong>${nf(h)} cm</strong><span>Chỉ số tham chiếu</span></div>${V3metrics.map(([k,t,u,pk])=>{const x=v33target(data,a,k,pk);return `<div class="v3-metric"><small>${t}</small><span>Hiện tại: ${nf(x.actual)} ${u}</span><span class="v33-goal-label">${x.reference?'MỐC THAM CHIẾU':'MỤC TIÊU'}</span><strong class="v33-target">${v33targetLabel(x,u)}</strong><span>${x.reference?'So sánh kết quả đo':x.diff===null?'Chưa có số đo':Math.abs(x.diff)<.05?'Đạt mốc / duy trì':(x.diff>0?'+':'')+nf(x.diff)+' '+(u==='%'?'điểm %':u)}</span></div>`}).join('')}</div><p class="form-note">${esc(a.note)} Không áp dụng mốc giảm cân khi có chống chỉ định hoặc rối loạn ăn uống.</p>`;}
 function v32refresh(){const f=$('#v31-setup'),el=$('#v32-preview');if(f&&el)el.innerHTML=v32preview(values(f));}
 function v32heightCard(){return `<div class="v3-metric"><small>Chiều cao</small><strong>${nf(state.profile?.height_cm)} cm</strong><span>Chỉ số tham chiếu</span><span>Không đặt mục tiêu thay đổi</span></div>`;}
-function v31setup(){const p=state.profile||{};return `<section class="card v3-section v31-setup" id="goal-setup"><div class="section-head"><div><span class="tag">STEP 01 · BODY SETUP</span><h2>ĐẶT MỤC TIÊU CỦA BẠN</h2><p>Điền thông tin, chọn lịch tập và mục tiêu; lưu một lần cho tất cả.</p></div></div><form id="v31-setup" class="form-grid"><h3 class="span-all v31-sub">01 · Thông tin cá nhân</h3>${field('Tên hiển thị','display_name','text',p.display_name||'','maxlength="60"',true)}${field('Tuổi (18+)','age_years','number',p.age_years,'min="18" max="100" step="1"')}${selectField('Trình độ','training_level',[['beginner','Mới bắt đầu / tập lại'],['experienced','Đã tập quen']],p.training_level||'beginner')}${selectField('Số buổi / tuần','training_days',[1,2,3,4,5,6].map(x=>[x,x+' buổi']),trainingDays())}${selectField('Mục tiêu','goal',goalOptions,p.goal||goalOptions[0])}${selectField('Thời hạn mục tiêu','goal_months',[1,3,6,9,12,...(p.goal_months&&![1,3,6,9,12].includes(Number(p.goal_months))?[p.goal_months]:[])].sort((a,b)=>a-b).map(x=>[x,x+' tháng']),p.goal_months||6)}<h3 class="span-all v31-sub">02 · Số đo hiện tại</h3><p class="span-all form-note">Số đo gần nhất được hiển thị sẵn. Chỉ sửa khi có kết quả đo mới; không tự tính tỷ lệ mỡ từ BMI.</p>${field('Chiều cao (cm)','height_cm','number',p.height_cm,'min="50" max="260" step="0.1"')}${V3metrics.map(([k,t,u,pk,min,max])=>field(t+' ('+u+')',k,'number',lastMetric(k),`min="${k==='body_fat_pct'?1:min}" max="${k==='body_fat_pct'?70:max}" step="0.1"`)).join('')}<h3 class="span-all v31-sub">03 · Mục tiêu tự động</h3><p class="span-all form-note">Không cần tự nhập số đo mong muốn. Mốc được tính từ dữ liệu thật và giữ cố định khi cập nhật số đo. Lưu lần đầu ở V3.2 sẽ thay thế các mục tiêu cũ. Nếu bổ sung số đo còn thiếu, tích Tạo lại để có mốc mới.</p><label class="span-all v32-renew"><input type="checkbox" name="renew_goal"> Tạo lại mục tiêu từ số đo hiện tại</label><div class="span-all" id="v32-preview">${v32preview(v32draft())}</div><button class="btn btn-primary full span-all" type="submit">${I('check','sm')} LƯU TẤT CẢ THÔNG TIN & MỤC TIÊU</button></form></section>`}
-function v31profileSummary(){const p=state.profile||{};return `<section class="card v3-section"><div class="section-head"><div><span class="tag">CURRENT STATUS</span><h3>${esc(p.display_name||'Thành viên')}</h3><p>${nf(p.age_years,0)} tuổi · ${nf(p.height_cm)} cm · ${trainingDays()} buổi/tuần · ${esc(v3goal())}</p></div><button class="btn btn-ghost btn-sm" data-nav="dashboard">Chỉnh tại Tổng quan</button></div><div class="v3-metrics">${v32heightCard()}${V3metrics.map(([k,t,u,pk])=>{const valid=sorted('body_measurements','measured_on').filter(r=>n(r[k])!==null),last=valid[0],first=valid.at(-1);return `<div class="v3-metric"><small>${t}</small><strong>${nf(last?.[k])} ${u}</strong><span>Ban đầu: ${nf(first?.[k])} ${u}</span><span>Thay đổi: ${valid.length>1?nf(Number(last[k])-Number(first[k]))+' '+u:'—'}</span><span>Mục tiêu: ${n(p[pk])===null?'Theo dõi thực tế':nf(p[pk])+' '+u}</span></div>`}).join('')}</div></section>`}
+function v31setup(){const p=state.profile||{};return `<section class="card v3-section v31-setup" id="goal-setup"><div class="section-head"><div><span class="tag">STEP 01 · BODY SETUP</span><h2>ĐẶT MỤC TIÊU CỦA BẠN</h2><p>Điền thông tin, chọn lịch tập và mục tiêu; lưu một lần cho tất cả.</p></div></div><form id="v31-setup" class="form-grid"><h3 class="span-all v31-sub">01 · Thông tin cá nhân</h3>${field('Tên hiển thị','display_name','text',p.display_name||'','maxlength="60"',true)}${field('Tuổi (18+)','age_years','number',p.age_years,'min="18" max="100" step="1"')}${selectField('Trình độ','training_level',[['beginner','Mới bắt đầu / tập lại'],['experienced','Đã tập quen']],p.training_level||'beginner')}${selectField('Số buổi / tuần','training_days',[1,2,3,4,5,6].map(x=>[x,x+' buổi']),trainingDays())}${selectField('Mục tiêu','goal',goalOptions,p.goal||goalOptions[0])}${selectField('Thời hạn mục tiêu','goal_months',[1,3,6,9,12,...(p.goal_months&&![1,3,6,9,12].includes(Number(p.goal_months))?[p.goal_months]:[])].sort((a,b)=>a-b).map(x=>[x,x+' tháng']),p.goal_months||6)}<h3 class="span-all v31-sub">02 · Số đo hiện tại</h3><p class="span-all form-note">Số đo gần nhất được hiển thị sẵn. Chỉ sửa khi có kết quả đo mới; không tự tính tỷ lệ mỡ từ BMI.</p>${field('Chiều cao (cm)','height_cm','number',p.height_cm,'min="50" max="260" step="0.1"')}${V3metrics.map(([k,t,u,pk,min,max])=>field(t+' ('+u+')',k,'number',lastMetric(k),`min="${k==='body_fat_pct'?1:min}" max="${k==='body_fat_pct'?70:max}" step="0.1"`)).join('')}<h3 class="span-all v31-sub">03 · Mục tiêu tự động</h3><p class="span-all form-note">Không cần tự nhập số đo mong muốn. Mốc được tính từ dữ liệu thật và giữ cố định khi cập nhật số đo. Lưu lần đầu ở V3.2 sẽ thay thế các mục tiêu cũ. Mốc còn trống được bổ sung khi đủ dữ liệu. Tích Tạo lại nếu muốn tính lại toàn bộ.</p><label class="span-all v32-renew"><input type="checkbox" name="renew_goal"> Tạo lại mục tiêu từ số đo hiện tại</label><div class="span-all" id="v32-preview">${v32preview(v32draft())}</div><button class="btn btn-primary full span-all" type="submit">${I('check','sm')} LƯU TẤT CẢ THÔNG TIN & MỤC TIÊU</button></form></section>`}
+function v31profileSummary(){const p=state.profile||{};return `<section class="card v3-section"><div class="section-head"><div><span class="tag">CURRENT STATUS</span><h3>${esc(p.display_name||'Thành viên')}</h3><p>${nf(p.age_years,0)} tuổi · ${nf(p.height_cm)} cm · ${trainingDays()} buổi/tuần · ${esc(v3goal())}</p></div><button class="btn btn-ghost btn-sm" data-nav="dashboard">Chỉnh tại Tổng quan</button></div><div class="v3-metrics">${v32heightCard()}${V3metrics.map(([k,t,u,pk])=>{const valid=sorted('body_measurements','measured_on').filter(r=>n(r[k])!==null),last=valid[0],first=valid.at(-1);return `<div class="v3-metric"><small>${t}</small><strong>${nf(last?.[k])} ${u}</strong><span>Ban đầu: ${nf(first?.[k])} ${u}</span><span>Thay đổi: ${valid.length>1?nf(Number(last[k])-Number(first[k]))+' '+u:'—'}</span><span>${k==='hip_cm'||k==='body_fat_pct'||n(p[pk])===null?'Mốc tham chiếu':'Mục tiêu'}: ${n(p[pk])!==null?nf(p[pk])+' '+u:n(last?.[k])!==null?nf(last[k])+' '+u:'Chưa nhập số đo'}</span></div>`}).join('')}</div></section>`}
 async function v31save(data){const keys=['height_cm','age_years','training_days','goal_months'],payload=numericFields(Object.fromEntries(keys.map(k=>[k,data[k]])),keys);payload.display_name=(data.display_name||'').trim();payload.goal=data.goal;payload.training_level=data.training_level;if(!payload.display_name)throw Error('Nhập tên hiển thị.');const auto=autoGoal(data,state.profile||{});Object.assign(payload,auto.values,{auto_goal_key:auto.key});const measurements={};for(const [k] of V3metrics){const v=n(data[k]);if(v!==null&&v!==n(lastMetric(k)))measurements[k]=v}if(state.mode==='demo'){state.profile={...state.profile,...payload};if(Object.keys(measurements).length)state.records.body_measurements.unshift({...measurements,id:makeId(),user_id:state.user.id,measured_on:today(),created_at:new Date().toISOString(),note:'Cập nhật từ Tổng quan'});saveDemo()}else{await request(`${BASE}/rest/v1/rpc/save_vitalfit_setup`,'POST',{p_profile:payload,p_measurements:measurements,p_date:today()},await token());await reloadData()}state.programDay=1;state.videoExercise=null;render();toast('Đã lưu tất cả thông tin và mục tiêu.')}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alt-base]');if(!t||t.disabled)return;const base=t.dataset.altBase,key=`${state.user?.id}|${V3.day}|${state.programDay}|${base}`;V3.drafts[key]={...(V3.drafts[key]||{}),alternative:!V3.drafts[key]?.alternative};state.videoExercise=null;render()});
 // Integrate with the existing render and database functions; no replacement of OTP/auth.
@@ -518,6 +516,113 @@ document.addEventListener('change',async e=>{if(e.target.closest('[data-v3-ex]')
 
 document.addEventListener('input',e=>{if(e.target.closest('#v31-setup'))v32refresh()});
 document.addEventListener('change',e=>{if(e.target.closest('#v31-setup'))v32refresh()});
+
+// V3.4: visible automatic targets, monthly milestones, color-coded change and flat body figure.
+function v34round(v){return v==null||!Number.isFinite(Number(v))?null:Math.round(Number(v)*10)/10}
+function v34clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function autoGoal(data,p={}){
+ const h=n(data.height_cm),w=n(data.weight_kg),age=n(data.age_years),waist=n(data.waist_cm),chest=n(data.chest_cm),arm=n(data.arm_cm),hip=n(data.hip_cm),bf=n(data.body_fat_pct),months=Math.max(1,n(data.goal_months)||6),goal=data.goal||state.profile?.goal||goalOptions[0];
+ const key='v34|'+goal+'|'+months,renew=data.renew_goal==='on'||p.auto_goal_key!==key||!V3metrics.some(m=>n(p[m[3]])!==null);
+ const values=Object.fromEntries(V3metrics.map(x=>[x[3],null]));
+ const bmi=h>0&&w>0?w/(h/100)**2:null,ratio=h>0&&waist>0?waist/h:null;
+ const assign=(k,v)=>{const m=V3metrics.find(x=>x[3]===k);if(Number.isFinite(v)&&v>=m[4]&&v<=m[5])values[k]=v34round(v)};
+ for(const [k,,,pk] of V3metrics){const actual=n(data[k]);if(actual!==null)assign(pk,actual);} // always show a target/reference if user has entered data.
+ const adult=age>=18&&age<=100&&h>=120&&h<=230&&w>=35&&w<=250;
+ const cut=goal==='Giảm mỡ',v=goal==='V-Taper & giảm mỡ',gain=goal==='Tăng cơ & cải thiện sức khỏe',strength=goal==='Phát triển sức mạnh',health=goal==='Duy trì sức khỏe'||goal==='Khác';
+ let note='Mốc được gợi ý tự động từ số đo hiện tại, thời hạn và mục tiêu đã chọn. Đây là mốc tham khảo thực tế để theo dõi, không phải chẩn đoán y khoa.';
+ if(adult){
+   const safeLossPct=v34clamp(months*4.345*(v?0.0035:0.0045),0,.12); // khoảng 0,35%–0,45%/tuần, tối đa 12%.
+   const safeGainPct=v34clamp(months*4.345*(strength?0.003:0.0022),0,.08); // tăng chậm để ưu tiên cơ nạc.
+   const minSafeWeight=h?18.5*(h/100)**2:null;
+   if((cut||v)&&w!==null){
+     let target=w*(1-safeLossPct);
+     if(minSafeWeight!==null)target=Math.max(minSafeWeight,target);
+     assign('target_weight_kg',target);
+   }else if((gain||strength)&&w!==null){
+     assign('target_weight_kg',w*(1+safeGainPct));
+   }
+   if(waist!==null){
+     if(cut||v){
+       const monthlyDrop=ratio!==null&&ratio>=0.55?.9:ratio!==null&&ratio>=0.5?.7:.35;
+       const minHealthy=h?Math.max(h*.47,h*.5-4):waist;
+       assign('target_waist_cm',Math.max(minHealthy,waist-Math.min(months*monthlyDrop,8)));
+     }else if(gain||strength){
+       assign('target_waist_cm',ratio!==null&&ratio>=0.5?Math.max(h*.5,waist-Math.min(months*.35,3)):waist);
+     }else if(health){
+       assign('target_waist_cm',ratio!==null&&ratio>=0.5?Math.max(h*.5,waist-Math.min(months*.3,2.5)):waist);
+     }
+   }
+   if(chest!==null){
+     let inc=(gain||strength)?Math.min(months*.6,4):(v?Math.min(months*.35,2.5):0);
+     assign('target_chest_cm',chest+inc);
+   }
+   if(arm!==null){
+     let inc=(gain||strength)?Math.min(months*.25,2):(v?Math.min(months*.15,1.2):0);
+     assign('target_arm_cm',arm+inc);
+   }
+   if(hip!==null){
+     if(cut||v)assign('target_hip_cm',Math.max(30,hip-Math.min(months*.25,2.5)));
+     else if(gain||strength)assign('target_hip_cm',hip+Math.min(months*.2,1.5));
+     else assign('target_hip_cm',hip);
+   }
+   if(bf!==null){
+     if(cut||v)assign('target_body_fat_pct',Math.max(10,bf-Math.min(months*.65,7)));
+     else if(gain||strength)assign('target_body_fat_pct',ratio!==null&&ratio>=0.5?Math.max(10,bf-Math.min(months*.2,2)):bf);
+     else assign('target_body_fat_pct',bf);
+   }
+   note+=' Tốc độ gợi ý ưu tiên mức thay đổi thận trọng: giảm khoảng 0,35–0,45% cân nặng/tuần hoặc tăng chậm để ưu tiên cơ nạc.';
+ }else{
+   note+=' Chưa đủ dữ liệu hợp lệ để đưa khuyến nghị tăng/giảm rõ ràng, nên hệ thống dùng chính số đo hiện tại làm mốc tham chiếu.';
+ }
+ if(!renew){
+   for(const m of V3metrics){const saved=n(p[m[3]]);if(saved!==null)values[m[3]]=saved;}
+   note+=' Các mốc đã lưu sẽ được giữ nguyên cho tới khi bạn chọn Tạo lại.';
+ }
+ const pending=renew||V3metrics.some(m=>n(p[m[3]])!==values[m[3]]);
+ return {values,key,renew,pending,note,bmi,ratio};
+}
+function v34milestone(actual,finalTarget,totalMonths,selectedMonths){
+ const a=n(actual),t=n(finalTarget);
+ if(a===null&&t===null)return null;
+ if(a===null)return t;
+ if(t===null)return a;
+ const total=Math.max(1,Number(totalMonths)||6),step=Math.max(1,Number(selectedMonths)||total),frac=Math.max(0,Math.min(1,step/total));
+ return v34round(a+(t-a)*frac);
+}
+function v34deltaLabel(delta,unit){
+ if(delta===null)return '—';
+ if(Math.abs(delta)<0.05)return 'Duy trì';
+ const action=delta>0?'Cần tăng':'Cần giảm';
+ return `${action} ${nf(Math.abs(delta))} ${unit==='%'?'điểm %':unit}`;
+}
+function v34deltaClass(delta){return delta===null||Math.abs(delta)<0.05?'':delta>0?'positive':'negative';}
+function v34goalCard(data,auto,k,pk){
+ const actual=n(data[k]),finalTarget=n(auto.values[pk]),goalMonths=n(data.goal_months)||n(state.profile?.goal_months)||6,monthTarget=v34milestone(actual,finalTarget,goalMonths,V3.months),delta=monthTarget!==null&&actual!==null?v34round(monthTarget-actual):null,finalDelta=finalTarget!==null&&actual!==null?v34round(finalTarget-actual):null;
+ return {actual,finalTarget,monthTarget,delta,finalDelta,label:v34deltaLabel(delta,k==='body_fat_pct'?'%':V3metrics.find(m=>m[0]===k)?.[2]||''),deltaClass:v34deltaClass(delta)};
+}
+function v34bodyFigure(data,auto){
+ const selected=V3.metric||'weight_kg';
+ const metricText=Object.fromEntries(V3metrics.map(([k,t,u,pk])=>{const x=v34goalCard(data,auto,k,pk);return [k,{title:t,actual:x.actual,target:x.monthTarget,cls:x.deltaClass,label:x.label,unit:u}];}));
+ const line=(id,x1,y1,x2,y2)=>`<g class="v34-pin ${selected===id?'active':''} ${esc(metricText[id].cls)}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" /><circle cx="${x1}" cy="${y1}" r="4"/><circle cx="${x2}" cy="${y2}" r="4"/></g>`;
+ const chips=['weight_kg','chest_cm','waist_cm','arm_cm','hip_cm','body_fat_pct'].map(id=>{const m=metricText[id];return `<div class="v34-chip ${selected===id?'active':''} ${m.cls}"><strong>${esc(m.title)}</strong><span>${nf(m.actual)} ${esc(m.unit)} → ${nf(m.target)} ${esc(m.unit)}</span><small>${esc(m.label)}</small></div>`}).join('');
+ return `<div class="v34-body-wrap"><div class="v34-body-figure"><svg viewBox="0 0 260 340" aria-label="Sơ đồ cơ thể 2D"><defs><linearGradient id="v34BodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#28d67b" stop-opacity=".9"/><stop offset="100%" stop-color="#166a42" stop-opacity=".92"/></linearGradient></defs><circle cx="130" cy="38" r="26" fill="url(#v34BodyGrad)" opacity=".95"/><path d="M101 72c6-11 17-17 29-17s23 6 29 17l16 35c4 8 3 17-2 24l-10 12 7 60c1 8-4 15-12 17l-13 4-3 74h-24l-3-74-13-4c-8-2-13-9-12-17l7-60-10-12c-5-7-6-16-2-24l16-35Z" fill="url(#v34BodyGrad)" opacity=".88"/><path d="M92 94 62 148m106-54 30 54M109 236l-20 80m42-80 20 80" stroke="#1ed27a" stroke-width="18" stroke-linecap="round" opacity=".9" fill="none"/>${line('chest_cm',94,116,48,116)}${line('waist_cm',104,164,36,164)}${line('hip_cm',105,206,36,206)}${line('arm_cm',72,156,24,156)}${line('weight_kg',156,96,218,72)}${line('body_fat_pct',145,176,218,188)}<text x="18" y="111">Ngực</text><text x="18" y="159">Eo</text><text x="18" y="201">Mông</text><text x="202" y="68">Cân nặng</text><text x="197" y="184">Mỡ cơ thể</text></svg></div><div class="v34-body-copy"><h4>Hình 2D theo số đo hiện tại</h4><p>Mốc đang xem: <strong>${V3.months} tháng</strong> · chạm vào từng ô chỉ số để xem biểu đồ và vùng tương ứng.</p><div class="v34-chip-grid">${chips}</div></div></div>`;
+}
+function v3comparison(){
+ const rows=state.records.body_measurements.filter(r=>r.measured_on>=v3range()&&r.measured_on<=today()),m=V3metrics.find(x=>x[0]===V3.metric)||V3metrics[0];
+ const draft=v32draft(),auto=autoGoal(draft,state.profile||{}),b=v3body(),goalMonths=n(draft.goal_months)||6;
+ const metrics=V3metrics.map(([k,t,u,pk])=>{const x=v34goalCard(draft,auto,k,pk);return `<button type="button" class="v3-metric ${k===V3.metric?'selected':''}" data-v3-metric="${k}"><small>${t}</small><strong>${nf(x.actual)} ${u}</strong><span class="v33-goal-label">MỐC ${V3.months} THÁNG</span><strong class="v33-target ${x.deltaClass}">${nf(x.monthTarget)} ${u}</strong><span class="${x.deltaClass}">${esc(x.label)}</span><span>Mục tiêu cuối ${goalMonths} tháng: ${nf(x.finalTarget)} ${u}</span></button>`;}).join('');
+ const selected=v34goalCard(draft,auto,m[0],m[3]);
+ return `<section class="card v3-section"><div class="section-head"><div><span class="tag">MALE BODY TRACKER</span><h3>${esc(v3goal())}</h3><p>Hệ thống tự tính mốc thay đổi từ số đo hiện tại dựa trên thời hạn và mục tiêu đã chọn.</p><p>${b.h?nf(b.h)+' cm':'Chưa có chiều cao'} · ${b.w?nf(b.w)+' kg':'Chưa có cân nặng'} · BMI ${nf(auto.bmi)} · Eo/chiều cao ${nf(auto.ratio,2)}</p></div><button class="btn btn-primary" data-nav="dashboard">ĐẶT / CẬP NHẬT MỤC TIÊU</button></div><div class="pill-tabs">${[1,3,6,9,12].map(k=>`<button data-v3-month="${k}" class="${k===V3.months?'active':''}">${k} tháng</button>`).join('')}</div>${v34bodyFigure(draft,auto)}<div class="v3-metrics">${v32heightCard()}${metrics}</div><div class="v3-legend"><span>● Thực tế hiện tại</span><span class="positive">● Cần tăng</span><span class="negative">● Cần giảm</span></div><div class="chart-wrap">${v3chart(rows,m[0],selected.monthTarget,m[2])}</div><p class="form-note">${esc(auto.note)} Mốc ${V3.months} tháng là bước trung gian trên đường tới mục tiêu cuối ${goalMonths} tháng; nếu chọn mốc lớn hơn thời hạn đã đặt, hệ thống hiển thị luôn mục tiêu cuối.</p></section>`;
+}
+function v32preview(data){
+ const a=autoGoal(data,state.profile||{}),h=n(data.height_cm),goalMonths=n(data.goal_months)||6;
+ return `<div class="v32-status"><strong>${a.pending?'MỤC TIÊU TỰ ĐỘNG · CHƯA LƯU':'MỤC TIÊU TỰ ĐỘNG'}</strong><span>BMI ${nf(a.bmi)} · Eo/chiều cao ${nf(a.ratio,2)} · Đích cuối ${goalMonths} tháng</span></div><div class="v3-metrics"><div class="v3-metric"><small>Chiều cao</small><strong>${nf(h)} cm</strong><span>Chỉ số tham chiếu</span><span>Không đặt mục tiêu thay đổi</span></div>${V3metrics.map(([k,t,u,pk])=>{const x=v34goalCard(data,a,k,pk);return `<div class="v3-metric"><small>${t}</small><span>Hiện tại: ${nf(x.actual)} ${u}</span><span class="v33-goal-label">MỤC TIÊU CUỐI ${goalMonths} THÁNG</span><strong class="v33-target ${x.deltaClass}">${nf(x.finalTarget)} ${u}</strong><span class="${x.deltaClass}">${esc(x.finalDelta===null?'Chưa có số đo':Math.abs(x.finalDelta)<.05?'Duy trì':(x.finalDelta>0?'Cần tăng ':'Cần giảm ')+nf(Math.abs(x.finalDelta))+' '+(u==='%'?'điểm %':u))}</span></div>`}).join('')}</div><p class="form-note">${esc(a.note)} Các mốc hiển thị bằng chính số đo của bạn khi chưa có căn cứ phù hợp để tăng hoặc giảm.</p>`;
+}
+function v31setup(){
+ const p=state.profile||{};
+ return `<section class="card v3-section v31-setup" id="goal-setup"><div class="section-head"><div><span class="tag">STEP 01 · BODY SETUP</span><h2>NHẬP SỐ ĐO THỰC TẾ</h2><p>Điền thông tin cá nhân, mục tiêu và số đo hiện tại. Hệ thống sẽ tự tính mốc thay đổi khả thi cho từng giai đoạn.</p></div></div><form id="v31-setup" class="form-grid"><h3 class="span-all v31-sub">01 · Thông tin cá nhân</h3>${field('Tên hiển thị','display_name','text',p.display_name||'','maxlength="60"',true)}${field('Tuổi (18+)','age_years','number',p.age_years,'min="18" max="100" step="1"')}${selectField('Trình độ','training_level',[['beginner','Mới bắt đầu / tập lại'],['experienced','Đã tập quen']],p.training_level||'beginner')}${selectField('Số buổi / tuần','training_days',[1,2,3,4,5,6].map(x=>[x,x+' buổi']),trainingDays())}${selectField('Mục tiêu','goal',goalOptions,p.goal||goalOptions[0])}${selectField('Thời hạn mục tiêu','goal_months',[1,3,6,9,12,...(p.goal_months&&![1,3,6,9,12].includes(Number(p.goal_months))?[p.goal_months]:[])].sort((a,b)=>a-b).map(x=>[x,x+' tháng']),p.goal_months||6)}<h3 class="span-all v31-sub">02 · Số đo hiện tại</h3><p class="span-all form-note">Nhập số đo thật gần nhất. Không cần tự đặt số đo mong muốn; VitalFit sẽ tự tạo mốc tăng/giảm cho từng chỉ số.</p>${field('Chiều cao (cm)','height_cm','number',p.height_cm,'min="50" max="260" step="0.1"')}${V3metrics.map(([k,t,u,pk,min,max])=>field(t+' ('+u+')',k,'number',lastMetric(k),`min="${k==='body_fat_pct'?1:min}" max="${k==='body_fat_pct'?70:max}" step="0.1"`)).join('')}<h3 class="span-all v31-sub">03 · Xem trước mục tiêu tự động</h3><p class="span-all form-note">Mốc 1/3/6/9/12 tháng ở phần tracker sẽ lấy từ mục tiêu cuối này. Nếu muốn tính lại toàn bộ mục tiêu từ đầu, hãy tích Tạo lại.</p><label class="span-all v32-renew"><input type="checkbox" name="renew_goal"> Tạo lại mục tiêu từ số đo hiện tại</label><div class="span-all" id="v32-preview">${v32preview(v32draft())}</div><button class="btn btn-primary full span-all" type="submit">${I('check','sm')} LƯU TẤT CẢ THÔNG TIN & MỤC TIÊU</button></form></section>`;
+}
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
