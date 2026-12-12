@@ -52,5 +52,34 @@ body{background:#030906 url('neon-grid.webp') center/cover fixed;color:var(--ink
 
 @media(max-width:980px){.goal-roadmap.compact .body-goal-layout{grid-template-columns:1fr}}
 
-/* V3.7 anatomy & numerical goals */
-.vf37-layout{grid-template-columns:minmax(0,1fr) minmax(200px,320px) minmax(0,1fr);align-items:center}.vf37-layout .body-goal-card{min-height:120px}.vf37-layout .body-figure-wrap{min-height:0;padding:28px 8px 12px}.vf37-layout .vf-anatomy{width:100%;height:auto;max-width:320px;max-height:570px}.vf37-legend{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:13px;font-weight:700}.vf37-layout .body-goal-card strong{font-size:clamp(18px,2vw,24px);line-height:1.2}.vf37-layout .goal-chip{white-space:normal;line-height:1.4}.vf37-layout .body-goal-card.down strong{color:#ff858b}.vf37-layout .body-goal-card.up strong{color:#39ff99}.vf37-layout .body-goal-card.neutral strong{color:#f1fff6}@media(max-width:950px){.vf37-layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vf37-layout .body-figure-wrap{grid-column:1/-1;order:-1}.vf37-layout .body-goal-side{grid-template-columns:1fr}.vf37-layout .vf-anatomy{max-width:255px}}@media(max-width:380px){.vf37-layout .body-goal-card{padding:9px}.vf37-layout .body-goal-card strong{font-size:17px}.vf37-layout .goal-chip{font-size:10px;padding:5px 7px}}
+/* ===== V3.7: hình 2D thu phóng, chỉ số tham chiếu, sàng lọc an toàn ===== */
+.vf37-layout{grid-template-columns:minmax(130px,1fr) minmax(280px,440px) minmax(130px,1fr)}
+.vf37-host{padding:14px 12px;align-items:stretch}
+.vf37-wrap{display:grid;gap:10px;width:100%;color:#dfeee5}
+.vf37-tools{display:flex;align-items:center;gap:8px}.vf37-tools input[type=range]{flex:1;accent-color:#36f192}.vf37-zv{min-width:38px;text-align:right;font-weight:800;color:#a8c5b5}
+.vf37-tools .btn{min-height:36px;padding:6px 12px}
+.vf37-focus{margin:0}.vf37-focus button{background:#0c2116;border-color:#24553a;color:#c9ffe1}
+.vf37-stage{border:1px solid #24553a;border-radius:16px;background:#071410;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.vf37-stage:active{cursor:grabbing}
+.vf37-svg{display:block;width:100%;height:auto;aspect-ratio:150/184;max-height:560px}
+.vf37-grid{stroke:#1b3a2a;stroke-width:.25}.vf37-gt{fill:#6f9985;font-size:3.2px}
+.vf37-body{fill:#1f7d50;stroke:#c9ffe1;stroke-opacity:.55;stroke-width:.45}
+.vf37-first{fill:none;stroke:#9db4a8;stroke-width:.5;stroke-dasharray:2 1.4}
+.vf37-goal{fill:none;stroke:#f0c76b;stroke-width:.6;stroke-dasharray:3 1.6}
+.vf37-lead{stroke:#52ff9f;stroke-opacity:.45;stroke-width:.25;stroke-dasharray:1 1}
+.vf37-ct{fill:#effff5;font-size:3.3px;font-weight:700}.vf37-ct.est{fill:#9db4a8;font-style:italic}
+.vf37-opts{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#c9e6d6}.vf37-opts input{accent-color:#36f192}
+.vf37-wrap .form-note{color:#9db4a8}
+.vf37-sb{border:1px solid #24553a;border-radius:12px;padding:8px 12px}.vf37-sb summary{cursor:pointer;font-weight:700;color:#c9ffe1}
+.vf37-sbgrid{display:grid;gap:8px;margin:10px 0}
+.vf37-sl{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:8px;font-size:12px}.vf37-sl input{accent-color:#36f192}.vf37-sl output{text-align:right;font-weight:700}
+.vf37-ratios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.vf37-ratio{border:1px solid #24553a;border-radius:12px;padding:10px 12px;background:#0c2116;display:grid;gap:2px}
+.vf37-ratio span{font-size:11px;color:#a8c5b5;font-weight:700}.vf37-ratio strong{font-size:18px;color:#effff5}.vf37-ratio small{font-size:11px;color:#9db4a8;line-height:1.35}
+.vf37-how summary{cursor:pointer;font-weight:700}.vf37-how ul{margin:8px 0 0 18px;padding:0}.vf37-how li{margin:3px 0}
+.vf37-parq{display:grid;gap:10px}.vf37-q{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;font-size:13px}
+.vf37-q select{min-height:38px}
+.vf37-cov{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.vf37-chip{padding:6px 10px;border-radius:100px;font-size:12px;font-weight:800;border:1px solid var(--line)}
+.vf37-chip.ok{background:#e6f7ee;color:#1d6b45;border-color:#bfe6cf}.vf37-chip.low{background:#fdeceb;color:#a33a32;border-color:#f3c5c1}
+.table-scroll{overflow-x:auto}.data-table{min-width:640px}
+@media(max-width:900px){.vf37-layout{grid-template-columns:1fr}.vf37-layout .body-goal-side{order:2}.vf37-q{grid-template-columns:1fr 90px}.vf37-sl{grid-template-columns:70px 1fr 56px}}
