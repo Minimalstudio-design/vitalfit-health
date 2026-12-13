@@ -577,8 +577,10 @@ progressPage=function(){
 const _asRecord=asRecord;
 asRecord=function(formId,data){const r=_asRecord(formId,data);if(formId==='measurement-form')for(const [k,t,u,pk,min,max] of V37metrics){const v=n(data[k]);if(v!==null&&(v<min||v>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);r[k]=v}return r};
 async function v37saveExtra(extra){if(!Object.keys(extra).length)return;for(const [k,t,u,pk,min,max] of V37metrics)if(k in extra&&(extra[k]<min||extra[k]>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);
- try{const rows=await tableGet('body_measurements',{measured_on:'eq.'+today()},'created_at.desc');if(rows&&rows.length)await tablePatch('body_measurements','id',rows[0].id,extra);else await tableInsert('body_measurements',{user_id:state.user.id,measured_on:today(),note:'Cập nhật từ Tổng quan',...extra})}
- catch(e){if(/column|schema|shoulder_cm|thigh_cm|calf_cm/i.test(errMsg(e)))throw Error('Chưa có cột số đo mới trong Supabase. Hãy chạy file supabase-v37-body-measurements.sql rồi thử lại.');throw e}}
+ try{const rows=await tableGet('body_measurements',{measured_on:'eq.'+today()},'created_at.desc');let ok=false;
+  if(rows&&rows.length){try{const r=await tablePatch('body_measurements','id',rows[0].id,extra);ok=Array.isArray(r)?r.length>0:!!r}catch(e){if(/column|schema|PGRST204/i.test(errMsg(e)))throw e}}
+  if(!ok)await tableInsert('body_measurements',{user_id:state.user.id,measured_on:today(),note:'Cập nhật từ Tổng quan',...extra})}
+ catch(e){if(/column|schema cache|PGRST204|shoulder_cm|thigh_cm|calf_cm/i.test(errMsg(e)))throw Error('Supabase chưa nhận cột số đo mới. Chạy lại file supabase-v37-body-measurements.sql (có dòng làm mới schema) rồi thử lại.');throw e}}
 // ---- An toàn: điền 1 lần, lưu và ẩn ----
 const V37avoid={shoulder:['Đau vai',['Shoulder Press Machine','Machine Lateral Raise','Seated Lateral Raise','Face Pull']],knee:['Đau gối',['Leg Press','Hack Squat Machine','Leg Extension','Goblet Squat']],back:['Đau lưng dưới',['Romanian Deadlift','Hip Thrust Machine']]};
 const V37swap={'Shoulder Press Machine':'Reverse Pec Deck','Machine Lateral Raise':'Reverse Pec Deck','Seated Lateral Raise':'Reverse Pec Deck','Face Pull':'Seated Cable Row','Leg Press':'Seated Leg Curl','Hack Squat Machine':'Seated Leg Curl','Leg Extension':'Seated Calf Raise','Goblet Squat':'Seated Leg Curl','Romanian Deadlift':'Seated Leg Curl','Hip Thrust Machine':'Seated Leg Curl'};
