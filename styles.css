@@ -92,3 +92,7 @@ body{background:#030906 url('neon-grid.webp') center/cover fixed;color:var(--ink
 .vf38-gap .vf37-ratio{background:#f3f7f4;border-color:var(--line)}.vf38-gap .vf37-ratio span,.vf38-gap .vf37-ratio small{color:var(--muted)}.vf38-gap .vf37-ratio strong{color:var(--ink)}
 .vf38-safe{padding:6px 2px}.vf38-link{background:none;border:0;color:var(--green);font-weight:800;text-decoration:underline;padding:0}
 .vf37-q{grid-template-columns:auto 1fr;justify-content:start}
+
+/* A11y */
+:focus-visible{outline:2px solid #52ff9f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
