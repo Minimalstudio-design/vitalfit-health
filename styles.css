@@ -315,3 +315,9 @@ body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;f
 .v48-ok{color:#39ff99;font-weight:700}
 @media(max-width:700px){.v48-banner-btns{width:100%}.v48-banner-btns .btn{flex:1}}
 .v4-today .v4-rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* V4.9: chặn phóng to khi chạm đôi trên điện thoại (vẫn cho phép chụm 2 ngón để phóng to).
+   Ô nhập dưới 16px làm iPhone tự phóng to khi bấm vào, nên trên màn hình cảm ứng giữ tối thiểu 16px. */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,input,select,textarea,label,[role="button"],[onclick]{touch-action:manipulation}
+@media (hover:none) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
