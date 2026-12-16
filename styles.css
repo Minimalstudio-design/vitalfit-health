@@ -286,3 +286,10 @@ body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;f
 #v4-timer.done button{border-color:#062012}
 #v4-timer small{flex-basis:100%;text-align:center;font-size:11px;opacity:.75}
 @media(max-width:900px){#v4-timer{bottom:auto}}
+
+/* ===== V4.7 · Vùng dữ liệu cá nhân trên trang Hồ sơ ===== */
+.v47-danger{border-color:rgba(255,99,99,.35)}
+.v47-danger p{margin:6px 0 14px}
+.v47-row{display:flex;flex-wrap:wrap;gap:10px}
+.v47-del{background:transparent;color:#ff7a7a;border:1px solid rgba(255,122,122,.55)}
+.v47-del:hover{background:rgba(255,122,122,.12)}

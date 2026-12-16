@@ -585,7 +585,7 @@ progressPage=function(){
 const _asRecord=asRecord;
 asRecord=function(formId,data){const r=_asRecord(formId,data);if(formId==='measurement-form')for(const [k,t,u,pk,min,max] of V37metrics){const v=n(data[k]);if(v!==null&&(v<min||v>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);r[k]=v}return r};
 async function v37saveExtra(extra){if(!Object.keys(extra).length)return;for(const [k,t,u,pk,min,max] of V37metrics)if(k in extra&&(extra[k]<min||extra[k]>max))throw Error(`${t} cần trong khoảng ${min}–${max} cm.`);
- try{const rows=await tableGet('body_measurements',{measured_on:'eq.'+today()},'created_at.desc');let ok=false;
+ try{const rows=await tableGet('body_measurements',{user_id:'eq.'+state.user.id,measured_on:'eq.'+today()},'created_at.desc');let ok=false;
   if(rows&&rows.length){try{const r=await tablePatch('body_measurements','id',rows[0].id,extra);ok=Array.isArray(r)?r.length>0:!!r}catch(e){if(/column|schema|PGRST204/i.test(errMsg(e)))throw e}}
   if(!ok)await tableInsert('body_measurements',{user_id:state.user.id,measured_on:today(),note:'Cập nhật từ Tổng quan',...extra})}
  catch(e){if(/column|schema cache|PGRST204|shoulder_cm|thigh_cm|calf_cm/i.test(errMsg(e)))throw Error('Supabase chưa nhận cột số đo mới. Chạy lại file supabase-v37-body-measurements.sql (có dòng làm mới schema) rồi thử lại.');throw e}}
@@ -1013,6 +1013,26 @@ workoutsPage=function(){return _v46workouts().replace(/<button type="button" cla
 const _v46render=render;
 render=function(){const r=_v46render.apply(this,arguments);v4timerTick();return r};
 addEventListener('resize',()=>{if(document.getElementById('v46-fab')){v46restore();v46panelPos()}});
+
+// ===== V4.7 · Cải tiến sau phân tích SWOT: cài như app (PWA), báo mất mạng, xóa toàn bộ dữ liệu của tôi =====
+// sw.js chỉ lưu vỏ app cùng nguồn; dữ liệu Supabase không bao giờ vào cache.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('VitalFit SW:',e)));
+addEventListener('offline',()=>toast('Mất kết nối mạng. Bạn vẫn xem được app, nhưng chưa lưu được dữ liệu mới.',true));
+addEventListener('online',()=>toast('Đã có mạng trở lại.'));
+const V47delKey='XOA';
+function v47dangerZone(){return `<section class="card v47-danger"><div class="card-head"><h3>Dữ liệu của bạn</h3></div><p class="muted">Bạn có quyền tải về hoặc xóa toàn bộ nhật ký của mình (số đo, buổi tập, ăn uống, sức khỏe). Nên tải bản sao trước khi xóa. Thao tác xóa không thể hoàn tác.</p><div class="v47-row"><button type="button" class="btn btn-ghost btn-sm" data-action="export">${I('download','sm')} Tải dữ liệu</button><button type="button" class="btn btn-sm v47-del" data-v47-wipe>Xóa toàn bộ dữ liệu của tôi</button></div></section>`}
+const _v47profile=profilePage;
+profilePage=function(){return _v47profile()+v47dangerZone()};
+async function v47wipe(){
+ const typed=window.prompt(`Xóa vĩnh viễn toàn bộ nhật ký của bạn?\nGõ ${V47delKey} để xác nhận.`);
+ if(typed==null)return;
+ if(typed.trim().toUpperCase()!==V47delKey){toast(`Chưa xóa: cần gõ đúng ${V47delKey}.`,true);return}
+ if(state.mode==='demo'){TABLES.forEach(t=>state.records[t]=[]);saveDemo();render();toast('Đã xóa toàn bộ dữ liệu demo.');return}
+ const tk=await token(),uid=encodeURIComponent(state.user.id);
+ for(const t of TABLES)await request(`${BASE}/rest/v1/${t}?user_id=eq.${uid}`,'DELETE',null,tk);
+ TABLES.forEach(t=>state.records[t]=[]);render();toast('Đã xóa toàn bộ nhật ký của bạn.')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-v47-wipe]'))v47wipe().catch(err=>toast(errMsg(err),true))});
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
