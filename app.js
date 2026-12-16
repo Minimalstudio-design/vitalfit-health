@@ -895,6 +895,65 @@ pageLayout=function(){const html=_v43layout(),i=html.indexOf('<div class="topbar
  return html.slice(0,end)+strip+html.slice(end)};
 function v43topEnd(html,start){let depth=0,re=/<\/?div\b[^>]*>/g;re.lastIndex=start;let m;while((m=re.exec(html))){if(m[0][1]==='/'){depth--;if(depth===0)return re.lastIndex}else depth++}return -1}
 
+// ===== V4.4 · Mỗi trang một bài (kèm video, nút trước/sau) + bài thay thế bằng máy cáp; mỗi trang một món ăn =====
+// Bài thay thế dùng lại cơ chế "alternatives" của V3 (V3.9 đã xóa danh sách cũ). Bản ghi lưu đúng tên bài đã tập.
+const V44cable={
+ 'Incline Machine Press':['Low-to-High Cable Fly','i6WHN9L5uYk','push','Ròng rọc thấp, kéo tay chéo lên ngang ngực trên; khuỷu hơi gập, hạ chậm.'],
+ 'Machine Chest Press':['Standing Cable Chest Press','u74FbPhR8iE','push','Bước một chân lên trước, siết bụng, đẩy tay cầm ra trước ngang ngực.'],
+ 'Pec Deck Fly':['Cable Chest Fly','wDJozUD0bnQ','push','Ròng rọc ngang vai, ôm tay vào giữa như ôm thùng, không kéo tay quá sau lưng.'],
+ 'Shoulder Press Machine':['Seated Cable Shoulder Press','bREeDArAsOw','push','Ghế đặt giữa hai ròng rọc thấp, đẩy thẳng lên, không khóa khuỷu.'],
+ 'Machine Lateral Raise':['Cable Lateral Raise','avgijcFcjcE','raise','Ròng rọc thấp phía bên kia người, nâng tay đến ngang vai, hạ chậm.'],
+ 'Reverse Pec Deck':['Cable Reverse Fly','IaPphp40p64','pull','Hai dây bắt chéo ngang vai, mở tay ra sau bằng vai sau, không ngả lưng.'],
+ 'Assisted Pull-up Machine':['Half-kneeling Cable Pulldown','Vu3OrBHrMNk','pull','Quỳ một gối, kéo khuỷu xuống sát sườn từng tay, thân không xoay.'],
+ 'Chest-supported Row Machine':['Single-arm Cable Row','SqlsitqMeMs','pull','Ngồi hoặc đứng vững, kéo khuỷu ra sau từng tay, bóp bả vai 1 giây.'],
+ 'Hack Squat Machine':['Cable Goblet Squat','sja6tF4i9us','squat','Ôm tay cầm trước ngực, ngồi xuống giữa hai gót, gối theo hướng mũi chân.'],
+ 'Leg Press':['Cable Split Squat','QTxl6Ct3qkE','squat','Hai chân trước sau, hạ gối sau thẳng xuống, thân thẳng; làm đủ mỗi bên.'],
+ 'Leg Extension':['Standing Cable Leg Extension','8TkAbr4nchs','squat','Đai cổ chân, vịn máy, duỗi gối có kiểm soát, không khóa gối.'],
+ 'Seated Leg Curl':['Standing Cable Leg Curl','_V0Y9YFAyFo','hinge','Đai cổ chân, vịn máy, gập gối kéo gót về mông, hông giữ yên.'],
+ 'Hip Thrust Machine':['Cable Pull-through','_u4gJO0ELhE','hinge','Quay lưng vào ròng rọc thấp, đẩy hông ra sau rồi siết mông đứng thẳng.'],
+ 'Hip Abduction Machine':['Standing Cable Hip Abduction','bGlm-qTnfTI','squat','Đai cổ chân, đứng nghiêng, đưa chân sang ngang chậm, thân không nghiêng.'],
+ 'Standing Calf Raise':['Cable Calf Raise','Z6l_MUXvonY','squat','Cầm tay cầm ròng rọc thấp, nhón gót hết biên độ, hạ chậm 2–3 giây.'],
+ 'Seated Calf Raise':['Cable Calf Raise','Z6l_MUXvonY','squat','Cầm tay cầm ròng rọc thấp, nhón gót hết biên độ, hạ chậm 2–3 giây.'],
+ 'Preacher Curl Machine':['Cable Bicep Curl','7e62jkaXZ7c','curl','Khuỷu sát thân, gập tay chậm, không vung người.'],
+ 'Ab Crunch Machine':['Kneeling Cable Crunch','0KEP6A1deBE','core','Quỳ trước ròng rọc cao, cuộn thân bằng bụng, hông đứng yên.']};
+const V44onCable=new Set(['Lat Pulldown','Straight-arm Pulldown','Seated Cable Row','Face Pull','Triceps Pushdown','Pallof Press','Cable Woodchop','Cable Crunch']);
+for(const [base,[alt,vid,kind,cue]] of Object.entries(V44cable)){if(!V3ex[base])continue;alternatives[base]=[alt,'Máy cáp',kind,cue,kind==='core'?'pull':kind];V3ex[alt]=[vid,V3ex[base][1],kind,cue]}
+const V44={ex:{},food:{}};
+function v44exKey(){return `${V3.day}|${state.programDay}`}
+const _v44workouts=workoutsPage;
+workoutsPage=function(){let html=_v44workouts();
+ html=html.replace(/<small>Không có thiết bị\? ([^<·]*?) · Máy cáp<\/small>/g,'<small><b class="v44-cable">MÁY CÁP</b> Máy bận? Thay bằng <strong>$1</strong></small>').replace(/>Dùng bài thay thế</g,'>Đổi sang máy cáp<').replace(/>Về bài chính</g,'>Về bài máy chính<');
+ return html};
+function v44player(row){if(!row||row.querySelector('.vf39-vid'))return;const top=row.querySelector('.v3-extop');(top||row).insertAdjacentHTML(top?'afterend':'beforeend',v39player(row.dataset.v3Ex));const b=row.querySelector('[data-video]');if(b)b.textContent='▼ ẨN VIDEO'}
+function v44navHTML(rows,i,where){const done=rows.map(r=>r.classList.contains('completed'));return `<div class="v44-nav v44-${where}"><button type="button" class="btn btn-ghost v44-prev" data-v44-step="-1" ${i<=0?'disabled':''} aria-label="Bài trước">‹ <span>Bài trước</span></button><div class="v44-mid"><b>Bài ${i+1}<small> / ${rows.length}</small></b><div class="v44-dots">${rows.map((r,k)=>`<button type="button" data-v44-go="${k}" class="${k===i?'on':''} ${done[k]?'done':''}" aria-label="Bài ${k+1}: ${esc(r.dataset.v3Ex)}"></button>`).join('')}</div></div><button type="button" class="btn ${done[i]&&i<rows.length-1?'btn-primary':'btn-ghost'} v44-next" data-v44-step="1" ${i>=rows.length-1?'disabled':''} aria-label="Bài sau"><span>Bài sau</span> ›</button></div>`}
+function v44exApply(focus){const list=document.querySelector('.v3-worklist');if(!list)return;const rows=[...list.querySelectorAll(':scope > .v3-exrow')];if(!rows.length)return;
+ const key=v44exKey();let i=V44.ex[key];if(i===undefined){i=rows.findIndex(r=>!r.classList.contains('completed'));if(i<0)i=0}i=Math.max(0,Math.min(rows.length-1,i));V44.ex[key]=i;
+ list.classList.add('v44-step');list.querySelectorAll('.v44-nav').forEach(x=>x.remove());
+ rows.forEach((r,k)=>{r.classList.toggle('v44-on',k===i);if(k!==i){const v=r.querySelector('.vf39-vid');if(v){v.remove();const b=r.querySelector('[data-video]');if(b)b.textContent='▶ VIDEO'}}});
+ v44player(rows[i]);
+ list.insertAdjacentHTML('afterbegin',v44navHTML(rows,i,'top'));list.insertAdjacentHTML('beforeend',v44navHTML(rows,i,'bottom'));
+ if(focus){const t=list.querySelector('.v44-top');if(t&&t.getBoundingClientRect().top<70)t.scrollIntoView({block:'start',behavior:'smooth'})}}
+function v44foodApply(){const list=document.querySelector('.vf39-list');if(!list)return;const act=document.querySelector('[data-vf39-cat].active')?.dataset.vf39Cat;const items=[...list.querySelectorAll('.vf39-food')].filter(r=>r.dataset.cat===act);if(!items.length)return;
+ let i=Math.max(0,Math.min(items.length-1,V44.food[act]||0));V44.food[act]=i;list.classList.add('v44-step');
+ list.querySelectorAll('.vf39-food').forEach(r=>r.classList.toggle('v44-on',r===items[i]));
+ const qty=r=>Number(r.querySelector('[data-vf39-q]')?.value)||0;
+ let nav=list.querySelector('.v44-fnav');if(!nav){list.insertAdjacentHTML('afterbegin','<div class="v44-nav v44-fnav"></div>');nav=list.querySelector('.v44-fnav')}
+ nav.innerHTML=`<button type="button" class="btn btn-ghost v44-prev" data-v44-fstep="-1" ${i<=0?'disabled':''} aria-label="Món trước">‹ <span>Món trước</span></button><div class="v44-mid"><b>Món ${i+1}<small> / ${items.length}</small></b><div class="v44-dots">${items.map((r,k)=>`<button type="button" data-v44-fgo="${k}" class="${k===i?'on':''} ${qty(r)>0?'done':''}" aria-label="${esc(r.querySelector('strong')?.textContent||'')}"></button>`).join('')}</div></div><button type="button" class="btn btn-ghost v44-next" data-v44-fstep="1" ${i>=items.length-1?'disabled':''} aria-label="Món sau"><span>Món sau</span> ›</button>`}
+const _v44render=render;
+render=function(){_v44render();if(!state.user)return;if(state.page==='workouts')v44exApply(false);else if(state.page==='nutrition')v44foodApply()};
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-v44-step]'),g=e.target.closest('[data-v44-go]');
+ if(s||g){const key=v44exKey(),cur=V44.ex[key]||0;V44.ex[key]=g?Number(g.dataset.v44Go):cur+Number(s.dataset.v44Step);v44exApply(true);return}
+ const fs=e.target.closest('[data-v44-fstep]'),fg=e.target.closest('[data-v44-fgo]');
+ if(fs||fg){const act=document.querySelector('[data-vf39-cat].active')?.dataset.vf39Cat;V44.food[act]=fg?Number(fg.dataset.v44Fgo):(V44.food[act]||0)+Number(fs.dataset.v44Fstep);v44foodApply();return}
+ if(e.target.closest('[data-vf39-cat],[data-vf39-dec],[data-vf39-inc],[data-vf39-clear]'))v44foodApply()});
+document.addEventListener('input',e=>{if(e.target.dataset?.vf39Q!==undefined)v44foodApply()});
+document.addEventListener('change',e=>{if(e.target.id==='v3-date')setTimeout(()=>v44exApply(false),0)});
+// Vuốt trái/phải trên điện thoại để chuyển bài hoặc món (bỏ qua khi chạm vào ô chọn, video).
+let v44touch=null;
+document.addEventListener('touchstart',e=>{const l=e.target.closest('.v44-step');v44touch=l&&!e.target.closest('select,input,iframe,textarea,button,a')&&e.touches.length===1?{l,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!v44touch)return;const t=e.changedTouches[0],dx=t.clientX-v44touch.x,dy=t.clientY-v44touch.y,l=v44touch.l;v44touch=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6)return;const btn=l.querySelector(dx<0?'.v44-next':'.v44-prev');if(btn&&!btn.disabled)btn.click()},{passive:true});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
