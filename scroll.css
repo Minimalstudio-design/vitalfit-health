@@ -51,3 +51,18 @@
  .v42-chart-wrap{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.v42-hero-bpm i,.v42-bpm i{animation:none}}
+
+/* ===== V4.3 · bên trong app ===== */
+.v43-progress{position:fixed;top:0;left:0;right:0;height:2px;background:#36f58c;transform-origin:0 50%;transform:scaleX(0);z-index:200;pointer-events:none;opacity:0}
+.v43-progress.on{opacity:1}
+.v43-pulse{position:relative;height:64px;margin:-6px 0 18px;border-radius:16px;border:1px solid #1d4430;background:linear-gradient(90deg,#04100acc,#06160ecc);overflow:hidden}
+.v43-pulse canvas{display:block;width:100%;height:100%}
+.v43-pulse span{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#04100ae6;color:#a1b9ab;font-size:12px;font-weight:700}
+.v43-pulse b{color:#36f58c;font:800 17px Manrope;min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.v43-pulse i{width:8px;height:8px;border-radius:50%;background:#36f58c;animation:v42beat var(--beat,.94s) ease-out infinite}
+@media(prefers-reduced-motion:no-preference){
+ .v43-rise{opacity:0;transform:translate3d(0,18px,0);transition:opacity .6s cubic-bezier(.23,1,.32,1) var(--v43-d,0ms),transform .6s cubic-bezier(.23,1,.32,1) var(--v43-d,0ms)}
+ .v43-rise.v43-in{opacity:1;transform:none}
+}
+@media(max-width:620px){.v43-pulse{height:52px;margin:-8px 0 14px}}
+@media(prefers-reduced-motion:reduce){.v43-pulse i{animation:none}}

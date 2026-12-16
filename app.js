@@ -883,8 +883,17 @@ renderAuth=function(){let html=_v42auth();
  return html+v42story()};
 const _v42render=render;
 let v42onAuth=false;
-render=function(){_v42render();const onAuth=!!document.querySelector('.sc-story');if(v42onAuth&&!onAuth)window.scrollTo(0,0);v42onAuth=onAuth;if(window.VFScroll){if(onAuth)VFScroll.attach();else VFScroll.detach()}};
+render=function(){_v42render();const onAuth=!!document.querySelector('.sc-story');if(v42onAuth&&!onAuth)window.scrollTo(0,0);v42onAuth=onAuth;if(window.VFScroll){if(onAuth)VFScroll.attach();else VFScroll.app(state.page)}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-v42-top]')){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>document.querySelector('#auth-form input[name="email"]')?.focus({preventScroll:true}),450)}});
+
+
+// ===== V4.3 · Hiệu ứng nhẹ bên trong app: dải nhịp tim dưới tiêu đề trang =====
+const _v43layout=pageLayout;
+pageLayout=function(){const html=_v43layout(),i=html.indexOf('<div class="topbar"');if(i<0)return html;
+ const end=v43topEnd(html,i);if(end<0)return html;
+ const strip=`<div class="v43-pulse" aria-hidden="true"><canvas data-pulse></canvas><span><i></i><b data-bpm>64</b> bpm</span></div>`;
+ return html.slice(0,end)+strip+html.slice(end)};
+function v43topEnd(html,start){let depth=0,re=/<\/?div\b[^>]*>/g;re.lastIndex=start;let m;while((m=re.exec(html))){if(m[0][1]==='/'){depth--;if(depth===0)return re.lastIndex}else depth++}return -1}
 
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
