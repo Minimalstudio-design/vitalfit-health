@@ -1034,6 +1034,46 @@ async function v47wipe(){
  TABLES.forEach(t=>state.records[t]=[]);render();toast('Đã xóa toàn bộ nhật ký của bạn.')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-v47-wipe]'))v47wipe().catch(err=>toast(errMsg(err),true))});
 
+// ===== V4.8 · Bỏ trang Sức khỏe (phục hồi): chỉ còn ghi chú uống đủ nước, ngủ đủ giờ dưới phần tập + hướng dẫn cài app =====
+// Dữ liệu wellness_entries cũ vẫn giữ trong Supabase (tải/xóa ở Hồ sơ), chỉ không còn trang và vòng nước/ngủ.
+const V48wellRe=/<button\b[^>]*data-nav="wellness"[^>]*>[\s\S]*?<\/button>/g;
+const V48share='<svg class="icon sm" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const V48hideKey='vitalfit-v48-install-hidden';
+let v48prompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();v48prompt=e;if(state.user&&!state.recovery)render()});
+addEventListener('appinstalled',()=>{v48prompt=null;state.v48guide=false;toast('Đã cài VitalFit. Mở app từ màn hình chính nhé.');if(state.user)render()});
+function v48standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function v48os(){const u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);return ios?'ios':/Android/.test(u)?'android':'desktop'}
+function v48note(){const t=v4targets(),water=t.water?`khoảng ${nf(t.water/1000,1)} lít mỗi ngày (theo cân nặng của bạn)`:'khoảng 2–3 lít mỗi ngày, chia đều cả ngày';
+ return `<section class="card v48-note"><span class="v48-note-ico">${I('moon')}</span><div><strong>Ngoài giờ tập: uống đủ nước, ngủ đủ giờ</strong><p>${I('droplet','sm')} Uống ${water}, uống thêm khi ra nhiều mồ hôi.<br>${I('moon','sm')} Ngủ đủ 7–9 tiếng mỗi đêm để cơ bắp phục hồi và lớn lên.</p></div></section>`}
+const _v48workouts=workoutsPage;
+workoutsPage=function(){const html=_v48workouts(),h=html.indexOf('Lịch sử buổi tập'),i=h<0?-1:html.lastIndexOf('<section',h);return i<0?html+v48note():html.slice(0,i)+v48note()+html.slice(i)};
+const _v48dashboard=dashboardPage;
+dashboardPage=function(){let html=_v48dashboard().replace('Chạm vào từng vòng để ghi nhanh.','Chạm vào vòng để ghi bữa ăn.');
+ if(!v48standalone()&&!localStorage.getItem(V48hideKey))html=`<section class="card v48-banner"><span class="v48-note-ico">${I('download')}</span><div><strong>Dùng VitalFit như app trên điện thoại</strong><p>Đặt biểu tượng ra màn hình chính, mở lên toàn màn hình, không cần gõ địa chỉ web.</p></div><div class="v48-banner-btns"><button type="button" class="btn btn-primary btn-sm" data-v48-install>Xem cách cài</button><button type="button" class="btn btn-ghost btn-sm" data-v48-hide aria-label="Ẩn hướng dẫn">Để sau</button></div></section>`+html;
+ return html};
+function v48steps(os){
+ const ios=`<ol class="v48-steps"><li>Mở trang VitalFit bằng <b>Safari</b> (Chrome trên iPhone cũng được nếu iOS 16.4 trở lên).</li><li>Bấm nút <b>Chia sẻ</b> ${V48share} ở thanh dưới cùng (ô vuông có mũi tên đi lên).</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li><li>Bấm <b>Thêm</b> ở góc trên bên phải. Biểu tượng VitalFit sẽ hiện trên màn hình chính.</li></ol>`;
+ const android=`<ol class="v48-steps"><li>Mở trang VitalFit bằng <b>Chrome</b>.</li><li>Bấm dấu <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng VitalFit sẽ hiện trên màn hình chính và trong danh sách ứng dụng.</li></ol>`;
+ const desktop=`<ol class="v48-steps"><li>Mở trang VitalFit bằng <b>Chrome</b> hoặc <b>Edge</b>.</li><li>Bấm biểu tượng <b>Cài đặt</b> (màn hình có mũi tên) ở cuối thanh địa chỉ, hoặc vào menu <b>⋮</b> → <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang dưới dạng ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b>. VitalFit mở thành cửa sổ riêng, có biểu tượng trên thanh tác vụ / Dock.</li></ol>`;
+ return {ios,android,desktop}[os]}
+function v48modal(){const os=state.v48os||v48os(),tab=(k,l)=>`<button type="button" class="${k===os?'active':''}" data-v48-os="${k}">${l}</button>`;
+ return `<div class="v48-modal" data-v48-close><div class="v48-box" role="dialog" aria-modal="true" aria-label="Hướng dẫn cài app"><div class="v48-head"><h3>Cài VitalFit như app</h3><button type="button" class="btn btn-ghost btn-sm btn-icon" data-v48-close aria-label="Đóng">${I('close','sm')}</button></div>${v48standalone()?`<p class="v48-ok">${I('check','sm')} Bạn đang mở VitalFit dưới dạng app rồi.</p>`:''}${v48prompt?`<button type="button" class="btn btn-primary full" data-v48-native>${I('download','sm')} Cài ngay bằng một chạm</button><p class="muted v48-or">Hoặc làm thủ công:</p>`:''}<div class="v48-tabs">${tab('ios','iPhone / iPad')}${tab('android','Android')}${tab('desktop','Máy tính')}</div>${v48steps(os)}<p class="muted v48-foot">Cài xong, mở VitalFit từ biểu tượng trên màn hình chính: app chạy toàn màn hình, không có thanh địa chỉ, và bạn vẫn đăng nhập như cũ.</p></div></div>`}
+const _v48layout=pageLayout;
+pageLayout=function(){if(state.page==='wellness')state.page='dashboard';
+ let html=_v48layout().replace(V48wellRe,'');
+ html=html.replace('</nav><div class="sidebar-bottom">',`<button class="nav-item" type="button" data-v48-install>${I('download')}<span>Cài app</span></button></nav><div class="sidebar-bottom">`);
+ html=html.replace('<button data-action="logout">',`<button type="button" data-v48-install>${I('download')} Cài app vào điện thoại</button><button data-action="logout">`);
+ return html+(state.v48guide?v48modal():'')};
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-v48-install]')){e.preventDefault();e.stopPropagation();state.mobileMore=false;state.v48guide=true;state.v48os=null;render();return}
+ const os=e.target.closest('[data-v48-os]');if(os){state.v48os=os.dataset.v48Os;render();return}
+ if(e.target.closest('[data-v48-native]')&&v48prompt){const p=v48prompt;v48prompt=null;p.prompt();p.userChoice.finally(()=>render());return}
+ if(e.target.closest('[data-v48-hide]')){localStorage.setItem(V48hideKey,'1');render();toast('Đã ẩn. Hướng dẫn cài app vẫn có trong menu.');return}
+ const c=e.target.closest('[data-v48-close]');if(c&&(c.classList.contains('v48-modal')?e.target===c:true)){state.v48guide=false;render()}
+},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state.v48guide){state.v48guide=false;render()}});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
