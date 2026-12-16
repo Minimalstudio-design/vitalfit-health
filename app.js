@@ -957,6 +957,63 @@ document.addEventListener('touchend',e=>{if(!v44touch)return;const t=e.changedTo
 // V4.5: bỏ nút "Xem bản demo" khỏi màn hình đăng nhập. Chỉ người làm app mở demo bằng địa chỉ có #demo để thử.
 window.addEventListener('load',()=>setTimeout(()=>{if(location.hash==='#demo'&&!state.user)startDemo()},300));
 
+// ===== V4.6 · Đồng hồ nghỉ thu thành một icon tròn nổi: kéo đi đâu cũng được, bấm để mở =====
+// Bỏ nút "Nghỉ 90s" cố định trên đầu trang Tập. Icon nhớ vị trí (localStorage), dính vào mép gần nhất khi thả.
+const V46={posKey:'vf_timer_fab_pos',restKey:'vf_timer_rest',open:false,total:0,drag:null,moved:false,size:56};
+try{const r=Number(localStorage.getItem(V46.restKey));if(r>=15&&r<=600)V4.rest=r}catch(e){}
+const v46mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function v46fab(){let b=document.getElementById('v46-fab');if(b)return b;
+ b=document.createElement('button');b.type='button';b.id='v46-fab';b.setAttribute('aria-label','Đồng hồ nghỉ giữa hiệp (kéo để di chuyển)');b.setAttribute('aria-expanded','false');
+ b.innerHTML=`<svg class="v46-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25"/><circle class="v46-arc" cx="28" cy="28" r="25" pathLength="100"/></svg><span class="v46-ic">${I('timer')}</span><span class="v46-t"></span>`;
+ document.body.appendChild(b);
+ b.addEventListener('pointerdown',e=>{if(e.button)return;const r=b.getBoundingClientRect();V46.drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top};V46.moved=false});
+ addEventListener('pointermove',e=>{const d=V46.drag;if(!d||d.id!==e.pointerId)return;
+  if(!V46.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;
+  if(!V46.moved){V46.moved=true;b.classList.add('dragging')}
+  e.preventDefault();v46set(e.clientX-d.ox,e.clientY-d.oy);v46panelPos()});
+ const end=e=>{const d=V46.drag;if(!d||d.id!==e.pointerId)return;V46.drag=null;b.classList.remove('dragging');
+  if(V46.moved){const k=v46bounds(),l=parseFloat(b.style.left)||0,t=parseFloat(b.style.top)||0;v46set(l+V46.size/2<innerWidth/2?k.minX:k.maxX,t);v46save();v46panelPos()}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ b.addEventListener('click',e=>{if(V46.moved){V46.moved=false;e.preventDefault();return}V46.open=!V46.open;v4timerTick()});
+ v46restore();return b}
+function v46bounds(){const s=V46.size,m=12,top=m,bottom=innerHeight-s-(innerWidth<=900?84:m);return{minX:m,maxX:innerWidth-s-m,minY:top,maxY:Math.max(top,bottom)}}
+function v46set(x,y){const b=document.getElementById('v46-fab');if(!b)return;const k=v46bounds();x=Math.min(k.maxX,Math.max(k.minX,x));y=Math.min(k.maxY,Math.max(k.minY,y));b.style.left=x+'px';b.style.top=y+'px'}
+function v46save(){const b=document.getElementById('v46-fab');if(!b)return;const k=v46bounds(),l=parseFloat(b.style.left)||0,t=parseFloat(b.style.top)||0;
+ try{localStorage.setItem(V46.posKey,JSON.stringify({side:l+V46.size/2<innerWidth/2?'l':'r',y:k.maxY>k.minY?(t-k.minY)/(k.maxY-k.minY):1}))}catch(e){}}
+function v46restore(){let p=null;try{p=JSON.parse(localStorage.getItem(V46.posKey)||'null')}catch(e){}
+ const k=v46bounds(),side=p?.side||'r',fy=typeof p?.y==='number'?p.y:.92;v46set(side==='l'?k.minX:k.maxX,k.minY+fy*(k.maxY-k.minY))}
+function v46panelPos(){const el=document.getElementById('v4-timer'),b=document.getElementById('v46-fab');if(!el||!b||!el.classList.contains('show'))return;
+ const r=b.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,m=10;
+ let x=r.left+r.width/2<innerWidth/2?r.left:r.right-w;x=Math.min(innerWidth-w-m,Math.max(m,x));
+ let y=r.top>h+m*2?r.top-h-m:r.bottom+m;y=Math.min(innerHeight-h-m,Math.max(m,y));el.style.left=x+'px';el.style.top=y+'px'}
+const _v46start=v4timerStart;
+v4timerStart=function(sec=V4.rest){V46.total=sec;_v46start(sec)};
+v4timerTick=function(){const el=v4timerEl(),b=v46fab(),run=!!V4.timerEnd,left=run?Math.max(0,Math.round((V4.timerEnd-Date.now())/1000)):0;
+ const show=!!state.user&&(state.page==='workouts'||run);
+ b.hidden=!show;if(!show)V46.open=false;
+ if(run&&left===0&&!b.classList.contains('done')){V46.open=true;clearInterval(V4.timerId);V4.timerId=null;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+ b.classList.toggle('run',run&&left>0);b.classList.toggle('done',run&&left===0);
+ b.querySelector('.v46-t').textContent=run?(left?v46mmss(left):'Xong'):'';
+ b.style.setProperty('--p',run&&V46.total?Math.max(0,Math.min(1,left/V46.total)):0);
+ b.setAttribute('aria-expanded',String(V46.open));
+ if(!V46.open||!show){el.className='';el.innerHTML='';return}
+ el.className='show'+(run&&left===0?' done':'');
+ el.innerHTML=run
+  ?`<span>${I('timer','sm')} ${left?'Nghỉ':'Hết giờ nghỉ!'}</span><strong>${v46mmss(left)}</strong><div class="v46-row"><button type="button" data-v4-t="-15">−15s</button><button type="button" data-v4-t="15">+15s</button><button type="button" data-v4-t="stop">${left?'Bỏ qua':'Đóng'}</button><button type="button" data-v46="min" aria-label="Thu nhỏ">Thu nhỏ</button></div>`
+  :`<span>${I('timer','sm')} Hẹn giờ nghỉ</span><div class="v46-row">${[45,60,90,120,180].map(s=>`<button type="button" data-v46-go="${s}" class="${s===V4.rest?'on':''}">${s<60?s+'s':v46mmss(s)}</button>`).join('')}</div><small>Tích xong một bài có tạ là đồng hồ tự chạy ${V4.rest}s.</small>`;
+ v46panelPos()};
+document.addEventListener('click',e=>{
+ const go=e.target.closest('[data-v46-go]');if(go){V4.rest=Number(go.dataset.v46Go)||90;try{localStorage.setItem(V46.restKey,String(V4.rest))}catch(_){}v4timerStart(V4.rest);return}
+ if(e.target.closest('[data-v46="min"]')){V46.open=false;v4timerTick();return}
+ if(e.target.closest('[data-v4-t="stop"]')){V46.open=false;v4timerTick();return}
+ if(V46.open&&!e.composedPath().some(n=>n.id==='v4-timer'||n.id==='v46-fab')&&!(V4.timerEnd&&V4.timerEnd<=Date.now())){V46.open=false;v4timerTick()}
+});
+const _v46workouts=workoutsPage;
+workoutsPage=function(){return _v46workouts().replace(/<button type="button" class="btn btn-ghost btn-sm" data-v4-timer>[\s\S]*?<\/button>/,'')};
+const _v46render=render;
+render=function(){const r=_v46render.apply(this,arguments);v4timerTick();return r};
+addEventListener('resize',()=>{if(document.getElementById('v46-fab')){v46restore();v46panelPos()}});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
