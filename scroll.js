@@ -5,7 +5,7 @@
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var REST = 64, MAX = 168, SPEED = 150;
-  var api = null, ro = null, traces = [], readouts = [], running = false;
+  var api = null, ro = null, traces = [], readouts = [], running = false, ios = [], lastPage = null, bar = null;
   var bpm = REST, vel = 0, lastY = 0, lastT = 0;
 
   function beatShape(t) {
@@ -68,7 +68,7 @@
     readouts = Array.prototype.slice.call(root.querySelectorAll('[data-bpm]'));
     traces = Array.prototype.map.call(root.querySelectorAll('canvas[data-pulse]'), function (cv) {
       var tr = { cv: cv, ctx: cv.getContext('2d'), w: 0, h: 0, dpr: 1, buf: null, head: 0, phase: 0, visible: true, big: cv.hasAttribute('data-pulse-big') };
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { tr.visible = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(cv);
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { tr.visible = es[0].isIntersecting; }, { rootMargin: '100px' }); io.observe(cv); ios.push(io); }
       return tr;
     });
     if (reduce) { traces.forEach(function (tr) { size(tr); draw(tr); }); setReadout(REST); traces = []; return; }
@@ -80,6 +80,7 @@
     if (api) { api.destroy(); api = null; }
     if (ro) { ro.disconnect(); ro = null; }
     traces = []; readouts = [];
+    ios.forEach(function (o) { o.disconnect(); }); ios = [];
   }
   function attach() {
     detach();
@@ -104,5 +105,33 @@
     relayout();
     startPulse(document.getElementById('app'));
   }
-  window.VFScroll = { attach: attach, detach: detach };
+  /* Bên trong app: không ghim, không chạy ngang. Chỉ ba thứ nhẹ:
+     dải nhịp tim dưới tiêu đề, thẻ hiện dần khi cuộn tới (chỉ khi vừa chuyển trang),
+     và thanh tiến độ cuộn ở mép trên. */
+  function progress() {
+    if (!bar) { bar = document.createElement('span'); bar.className = 'v43-progress'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+      addEventListener('scroll', function () { if (!bar.classList.contains('on')) return; var max = Math.max(1, document.documentElement.scrollHeight - innerHeight); bar.style.transform = 'scaleX(' + Math.min(1, scrollY / max).toFixed(4) + ')'; }, { passive: true }); }
+    return bar;
+  }
+  function app(page) {
+    detach();
+    var main = document.querySelector('#app .main');
+    progress().classList.toggle('on', !!main);
+    if (!main) { lastPage = null; return; }
+    var fresh = page !== lastPage; lastPage = page;
+    if (fresh && !reduce && 'IntersectionObserver' in window) {
+      var items = main.querySelectorAll(':scope > .card, :scope > section, :scope > div:not(.topbar):not(.site-footer):not(:first-child) > .card, :scope > div:not(.topbar):not(.site-footer):not(:first-child) > section, :scope > div:not(.topbar):not(.site-footer):not(:first-child) > div');
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v43-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      ios.push(io);
+      Array.prototype.forEach.call(items, function (el, i) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight * 0.92) el.style.setProperty('--v43-d', Math.min(i, 6) * 60 + 'ms');
+        el.classList.add('v43-rise'); io.observe(el);
+      });
+    }
+    startPulse(document.getElementById('app'));
+  }
+  window.VFScroll = { attach: attach, detach: detach, app: app };
 })();
