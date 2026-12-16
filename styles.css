@@ -262,3 +262,27 @@ body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;f
 @keyframes v44in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.v44-nav .btn span{display:none}.v44-nav .btn{padding:0 18px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.v44-step .v3-exrow.v44-on,.v44-step .vf39-food.v44-on{animation:none}}
+/* V4.6 · Đồng hồ nghỉ dạng icon nổi kéo được */
+#v46-fab{position:fixed;z-index:999;width:56px;height:56px;border-radius:50%;border:1px solid #2d8d58;background:#0d2a1b;color:#36f58c;display:grid;place-items:center;padding:0;box-shadow:0 10px 30px #000a,0 0 0 4px #36f58c14;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:box-shadow .2s,transform .15s,left .22s cubic-bezier(.2,.8,.2,1)}
+#v46-fab[hidden]{display:none}
+#v46-fab.dragging{cursor:grabbing;transform:scale(1.08);transition:none;box-shadow:0 16px 40px #000c,0 0 0 6px #36f58c26}
+#v46-fab:focus-visible{outline:2px solid #36f58c;outline-offset:3px}
+#v46-fab .v46-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
+#v46-fab .v46-ring circle{fill:none;stroke:#36f58c22;stroke-width:3}
+#v46-fab .v46-ring .v46-arc{stroke:#36f58c;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0)*100);transition:stroke-dashoffset .5s linear;opacity:0}
+#v46-fab.run .v46-arc{opacity:1}
+#v46-fab .v46-ic,#v46-fab .v46-t{grid-area:1/1;pointer-events:none}
+#v46-fab .v46-t{font:800 13px/1 Manrope,system-ui,sans-serif;color:#eafff2;letter-spacing:-.02em}
+#v46-fab.run .v46-ic,#v46-fab.done .v46-ic{display:none}
+#v46-fab.done{background:#36f58c;border-color:#36f58c;animation:v46pulse 1s ease-in-out infinite}
+#v46-fab.done .v46-t{color:#062012}
+@keyframes v46pulse{50%{box-shadow:0 10px 30px #000a,0 0 0 10px #36f58c40}}
+@media(prefers-reduced-motion:reduce){#v46-fab,#v46-fab.done{animation:none;transition:none}}
+#v4-timer{left:auto;top:auto;bottom:auto;transform:translateY(6px);flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);width:max-content;border-radius:18px;padding:12px 14px}
+#v4-timer.show{transform:none}
+#v4-timer strong{min-width:0}
+#v4-timer .v46-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#v4-timer button.on{background:#36f58c;color:#062012;border-color:#36f58c}
+#v4-timer.done button{border-color:#062012}
+#v4-timer small{flex-basis:100%;text-align:center;font-size:11px;opacity:.75}
+@media(max-width:900px){#v4-timer{bottom:auto}}
