@@ -844,6 +844,48 @@ workoutsPage=function(){let html=_v41workouts();const plan=v4plan(),k=Math.min(p
  const pick=`<div class="v4-group-pick"><div><small>${k===next&&V3.day===today()?'Hôm nay tập':'Đang xem'}</small><strong>${esc(day.name)}</strong><span class="muted small">${day.ex.length} bài · ${day.sets} hiệp × ${day.reps} rep · ${plan.length} nhóm cơ/tuần</span></div><label class="input-group"><span class="field-label">Đổi nhóm cơ</span><select class="select" data-v4-day>${plan.map((p,i)=>`<option value="${i+1}" ${i+1===k?'selected':''}>${esc(p.name)}${i+1===next?' (hôm nay)':''}</option>`).join('')}</select></label></div>`;
  return html.replace(/<div class="pill-tabs">(?:<button data-program-day[^>]*>[^<]*<\/button>)+<\/div>/,pick)};
 
+
+// ===== V4.2 · Màn hình đăng nhập kể chuyện bằng cú cuộn (skill scroll-craft) =====
+// Chỉ màn hình đăng nhập có hiệu ứng cuộn. Khi đã vào app, các trang làm việc giữ nguyên để thao tác nhanh lúc tập.
+function v42story(){
+ const feats=[['dumbbell','Mỗi ngày một nhóm cơ','Giáo án tự xếp theo mục tiêu và số buổi mỗi tuần.'],['play','Video từng bài','Xem đúng động tác ngay trong buổi tập.'],['timer','Hẹn giờ nghỉ','Tích xong một hiệp là đồng hồ nghỉ tự chạy.'],['trending','Số đo & biểu đồ','Cân nặng, vòng eo, vai, đùi, bắp chân theo tuần.'],['meal','Calo & protein','Biết hôm nay còn được ăn bao nhiêu.'],['users','PT theo dõi','Cho huấn luyện viên xem tiến độ khi bạn bật chia sẻ.']];
+ return `<div class="sc-story">
+ <section class="v42-argue" data-sc-act="pin" data-sc-span="3"><div data-sc-stage class="v42-argue-stage">
+  <canvas class="v42-pulse" data-pulse data-pulse-big aria-hidden="true"></canvas>
+  <p class="v42-line" data-sc-cue="0 0.3 0">Tuần trước bạn đẩy ngực bao nhiêu ký?</p>
+  <p class="v42-line v42-line--trail" data-sc-cue="0.24 0.54">Không ghi lại thì không nhớ.</p>
+  <p class="v42-line v42-line--mid" data-sc-cue="0.48 0.76">Không nhớ thì khó tăng tạ.</p>
+  <div class="v42-turn" data-sc-cue="0.72 1 0.25 0.15"><h2 data-sc-kinetic="lines">Mỗi hiệp bạn ghi hôm nay là mức tạ bạn vượt tuần sau.</h2></div>
+ </div></section>
+ <section class="v42-feats" data-sc-act="pan" data-sc-span="2.6"><div data-sc-stage class="v42-feats-stage"><div class="v42-rail" data-sc-pan="0.04">
+  <div class="v42-rail-lead"><h2>Mọi thứ cho một buổi tập</h2><p>Từ lúc mở app ở phòng gym đến lúc xem lại tiến độ cuối tuần.</p></div>
+  ${feats.map(([ic,t,d])=>`<article class="v42-feat"><i>${I(ic)}</i><h3>${t}</h3><p>${d}</p></article>`).join('')}
+ </div></div></section>
+ <section class="v42-chart-sec" data-sc-act="flow"><div class="v42-chart-wrap">
+  <div class="v42-chart-copy" data-sc-in data-sc-stagger="70"><h2>Thấy mình đổi khác theo từng tuần</h2><p>Nhập số đo mỗi tuần một lần, biểu đồ tự vẽ đường đi của bạn.</p></div>
+  <figure class="v42-chart" data-sc-reveal="right" data-sc-reveal-at="0.12 0.5"><figcaption><small>VÍ DỤ BIỂU ĐỒ</small><b>Vòng eo theo tuần</b></figcaption>
+   <svg viewBox="0 0 320 170" role="img" aria-label="Biểu đồ minh họa vòng eo giảm dần qua 8 tuần"><path class="v42-grid" d="M0 30H320M0 75H320M0 120H320"/><path class="v42-area" d="M0 40 L45 48 L90 58 L135 66 L180 82 L225 96 L270 104 L320 118 L320 170 L0 170Z"/><path class="v42-line-path" d="M0 40 L45 48 L90 58 L135 66 L180 82 L225 96 L270 104 L320 118"/><circle cx="320" cy="118" r="5" fill="#36f58c"/></svg>
+   <div class="v42-axis"><span>Tuần 1</span><span>Tuần 8</span></div></figure>
+ </div></section>
+ <section class="v42-close" data-sc-act="pin" data-sc-span="1.4"><div data-sc-stage class="v42-close-stage" data-sc-spotlight>
+  <canvas class="v42-pulse v42-pulse--calm" data-pulse aria-hidden="true"></canvas>
+  <div class="v42-close-inner">
+   <p class="v42-bpm" data-sc-cue="0 1 0 0"><i></i>Nhịp của bạn lúc này: <b data-bpm>64</b> bpm</p>
+   <h2 data-sc-cue="0 1 0 0" data-sc-kinetic="lines">Dừng cuộn, nhịp tim chậm lại. Giờ thì ghi buổi tập đầu tiên.</h2>
+   <div class="v42-close-cta" data-sc-cue="0 1 0 0" data-sc-rise="0"><button type="button" class="btn btn-primary v42-xl" data-v42-top data-sc-magnet="0.26">Đăng nhập hoặc tạo tài khoản</button><button type="button" class="btn btn-ghost" data-action="demo">Xem bản demo</button></div>
+  </div>
+  <div class="v42-foot">VITALFIT · Nhật ký sức khỏe cá nhân · Không thay thế tư vấn y tế</div>
+ </div></section>
+</div>`}
+const _v42auth=renderAuth;
+renderAuth=function(){let html=_v42auth();
+ html=html.replace('<div class="auth-hero">','<p class="v42-hero-bpm" aria-hidden="true"><i></i><b data-bpm>64</b> bpm</p><div class="auth-hero">');
+ return html+v42story()};
+const _v42render=render;
+let v42onAuth=false;
+render=function(){_v42render();const onAuth=!!document.querySelector('.sc-story');if(v42onAuth&&!onAuth)window.scrollTo(0,0);v42onAuth=onAuth;if(window.VFScroll){if(onAuth)VFScroll.attach();else VFScroll.detach()}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-v42-top]')){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(()=>document.querySelector('#auth-form input[name="email"]')?.focus({preventScroll:true}),450)}});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
