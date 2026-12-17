@@ -27,14 +27,14 @@
     for (var s = 0; s < w; s += seg) {
       var age = (tr.head - s + w) % w, a = reduce ? 0.9 : Math.max(0, 1 - age / (w * 0.92));
       if (a <= 0.02) continue;
-      c.strokeStyle = 'rgba(54,245,140,' + a.toFixed(3) + ')'; c.beginPath();
+      c.strokeStyle = 'rgba(196,245,74,' + a.toFixed(3) + ')'; c.beginPath();
       for (var x = s; x <= Math.min(w - 1, s + seg); x++) {
         if (!reduce && x === tr.head + 1) break;
         var y = mid - tr.buf[x] * amp; if (x === s) c.moveTo(x, y); else c.lineTo(x, y);
       }
       c.stroke();
     }
-    if (!reduce) { c.fillStyle = '#c8ffe0'; c.beginPath(); c.arc(tr.head, mid - tr.buf[tr.head] * amp, 3.5, 0, 7); c.fill(); }
+    if (!reduce) { c.fillStyle = '#C4F54A'; c.beginPath(); c.arc(tr.head, mid - tr.buf[tr.head] * amp, 3.5, 0, 7); c.fill(); }
   }
   function setReadout(v) {
     var n = String(Math.round(v));
