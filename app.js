@@ -1424,6 +1424,33 @@ profilePage=function(){return v6dom(_v6profile(),r=>{const secs=[...r.children].
  if(danger){danger.querySelector(':scope > h3')?.remove();if(priv){priv.classList.remove('card');danger.append(priv)}v6wrap(danger,'danger','trash','Dữ liệu của bạn','Tải về, xóa dữ liệu hoặc xóa tài khoản',false)}
  [r.querySelector('[data-v6-fold="setup"]'),r.querySelector('[data-v6-fold="privacy"]'),r.querySelector('[data-v6-fold="danger"]')].forEach(put)})};
 
+// ===== V6.1 · Bổ sung bài cho các nhóm cơ còn thiếu trên mô hình 2D: cầu vai, cẳng tay, lưng dưới, chày trước, bụng dưới, mông =====
+// Mỗi bài có phương án máy dây cáp (nút "Đổi sang máy cáp" như các bài khác). Chưa gắn video riêng: màn từng bài hiện liên kết tìm video ngắn trên YouTube.
+Object.assign(V3ex,{
+ 'Machine Shrug':[null,'Cầu vai','raise','Đứng thẳng, nhún vai thẳng lên về phía tai, giữ 1 giây rồi hạ chậm; không xoay vai, không gập cổ.'],
+ 'Back Extension':[null,'Lưng dưới','hinge','Ghế 45°, đệm ngay dưới xương hông. Gập ở hông, nâng lên đến khi thân thẳng hàng chân, không ưỡn quá.'],
+ 'Cable Wrist Curl':[null,'Cẳng tay','curl','Ngồi, cẳng tay đặt trên đùi, ròng rọc thấp. Chỉ gập cổ tay lên xuống, biên độ chậm, tạ nhẹ.'],
+ 'Tibialis Raise':[null,'Chày trước','raise','Lưng tựa tường hoặc máy, gót chạm đất, kéo mũi chân lên cao nhất rồi hạ chậm.'],
+ "Captain's Chair Knee Raise":[null,'Bụng dưới','raise','Lưng áp đệm, tay tì khuỷu. Co gối lên ngang hông bằng bụng, hạ chậm, không đung đưa.'],
+ 'Glute Kickback Machine':[null,'Mông','hinge','Ngực áp đệm, đạp chân ra sau bằng mông đến khi hông duỗi hết, không ưỡn lưng.']});
+const V61cable={
+ 'Machine Shrug':['Cable Shrug','raise','Đứng giữa hai ròng rọc thấp (hoặc thanh thẳng), nhún vai thẳng lên, giữ 1 giây, hạ chậm.'],
+ 'Back Extension':['Cable Pull-through','hinge','Quay lưng vào ròng rọc thấp, dây giữa hai chân; đẩy hông ra sau rồi đứng thẳng bằng mông và lưng dưới.'],
+ 'Cable Wrist Curl':['Cable Reverse Curl','curl','Thanh thẳng, nắm úp tay, khuỷu sát thân, gập tay lên chậm để tập cẳng tay.'],
+ 'Tibialis Raise':['Cable Dorsiflexion','raise','Ngồi trước ròng rọc thấp, đai quấn mu bàn chân, kéo mũi chân về phía mình rồi thả chậm.'],
+ "Captain's Chair Knee Raise":['Cable Reverse Crunch','core','Nằm ngửa trước ròng rọc thấp, đai cổ chân, cuộn hông lên bằng bụng dưới.'],
+ 'Glute Kickback Machine':['Cable Glute Kickback','hinge','Đai cổ chân, vịn máy, đạp chân ra sau bằng mông; thân không xoay, lưng không ưỡn.']};
+for(const [base,[alt,kind,cue]] of Object.entries(V61cable)){alternatives[base]=[alt,'Máy cáp',kind,cue,kind==='core'?'pull':kind];V3ex[alt]=[null,V3ex[base][1],kind,cue]}
+V37avoid.back[1].push('Back Extension');V37swap['Back Extension']='Pallof Press';V37avoid.shoulder[1].push('Machine Shrug');V37swap['Machine Shrug']='Reverse Pec Deck';
+Object.assign(V6ex,{'Machine Shrug':'traps','Cable Shrug':'traps','Back Extension':'lowerback glutes hams','Cable Pull-through':'glutes hams lowerback','Cable Wrist Curl':'forearm','Cable Reverse Curl':'forearm biceps','Tibialis Raise':'tibialis','Cable Dorsiflexion':'tibialis',"Captain's Chair Knee Raise":'abs obliques','Cable Reverse Crunch':'abs','Glute Kickback Machine':'glutes hams','Cable Glute Kickback':'glutes hams','Cable Lateral Raise':'delt','Half-kneeling Cable Pulldown':'lats biceps','Single-arm Cable Row':'lats traps biceps','Standing Cable Leg Curl':'hams','Standing Cable Hip Abduction':'glutes','Cable Calf Raise':'calves','Cable Bicep Curl':'biceps forearm','Kneeling Cable Crunch':'abs','Low-to-High Cable Fly':'chest delt','Standing Cable Chest Press':'chest triceps','Cable Chest Fly':'chest','Seated Cable Shoulder Press':'delt triceps','Cable Reverse Fly':'delt traps','Cable Goblet Squat':'quads glutes','Cable Split Squat':'quads glutes','Standing Cable Leg Extension':'quads'});
+// Bài bổ sung theo ngày (thêm trước cardio) để mọi nhóm cơ trên mô hình đều có bài trong tuần.
+const V61extra={'Ngực & vai':['Machine Shrug'],'Lưng xô':['Back Extension','Cable Wrist Curl'],'Chân & bắp chân':['Back Extension','Tibialis Raise'],'Vai & tay':['Cable Wrist Curl'],'Mông & đùi sau':['Glute Kickback Machine'],'Lưng giữa & vai sau':['Machine Shrug','Cable Wrist Curl'],'Core & cardio':["Captain's Chair Knee Raise",'Back Extension','Tibialis Raise'],'Vai & ngực trên':['Machine Shrug'],'Lưng xô & vai sau':['Back Extension','Cable Wrist Curl'],'Ngực, vai & tay':['Cable Wrist Curl','Machine Shrug'],'Lưng, chân & core':['Back Extension','Tibialis Raise'],'Toàn thân: ngực, lưng, chân':['Back Extension']};
+const _v61plan=v3plan;
+v3plan=function(){const plan=_v61plan(),bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
+ return plan.map(d=>{const add=(V61extra[d.name]||[]).map(t=>bad.has(t)?V37swap[t]:t).filter(t=>t&&!d.ex.includes(t));if(!add.length)return d;const ex=d.ex.slice(),cardio=ex.pop();return {...d,ex:[...ex,...add,cardio]}})};
+// Mô hình 2D: liệt kê bài trong giáo án trước, rồi bài khác cho cùng nhóm cơ.
+v6exFor=function(m){const plan=v4plan(),set=new Set();for(const d of plan)for(const e of d.ex)if(v6musclesOf(e).includes(m))set.add(e);for(const e of Object.keys(V6ex))if(set.size<5&&V6ex[e].split(' ').includes(m)&&V3ex[e])set.add(e);return [...set].slice(0,5)};
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){

@@ -598,3 +598,4 @@ details[open]>summary .v6-caret{transform:rotate(180deg)}
 .v6-mus.up path,.v6-mus.heat path{filter:drop-shadow(0 0 6px #36f58c55)}
 @media (max-width:900px){.v53-wrap .v53-sum{order:-3}.v53-wrap .v53-log{order:-2}.v53-wrap .v53-pick{order:-1}}
 .v6-fold-body ul{font-size:12.5px;padding-left:18px;color:#cfe3d6}.v6-fold-body li{margin-bottom:6px}
+.v6-body.flipped .v6-front,.v6-body:not(.flipped) .v6-back{pointer-events:none}
