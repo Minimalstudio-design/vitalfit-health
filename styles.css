@@ -395,3 +395,6 @@ html.v51-lock #v46-fab,html.v51-lock #v4-timer{display:none!important}
 .v51-sheet-box{width:100%;max-width:480px;background:#0b1811;border:1px solid #204833;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .v51-sheet-box h3{font-size:20px}.v51-danger{color:#ff8a8a!important}
 @media(min-width:700px){.v51-sheet{align-items:center}.v51-sheet-box{border-radius:22px}}
+/* V5.2 */
+.v52-legal{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}.v52-legal a{color:var(--lime);text-decoration:underline}.v52-privacy p+.v52-legal{margin-top:8px}
+.v47-row{flex-wrap:wrap}

@@ -1171,6 +1171,23 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-v4-start]'))set
 const _v51render=render;
 render=function(){_v51render();if(V51.open&&(!state.user||V51.s?.uid!==state.user.id)){V51.open=false;V51.s=null;document.documentElement.classList.remove('v51-lock');clearInterval(V51.tick);const r=document.getElementById('v51-root');if(r)r.innerHTML=''}};
 
+// ===== V5.2 · Trước khi mời người dùng thử: xóa tài khoản, chính sách riêng tư, ghi chú y tế =====
+const V52privacy='https://thethinkerstudio.github.io/vitalfit/privacy.html';
+const V52delKey='XOA TAI KHOAN';
+const V52legal=`<p class="v52-legal">VitalFit không thay thế tư vấn của bác sĩ hay chuyên gia y tế. Khi dùng app, bạn đồng ý với <a href="${V52privacy}" target="_blank" rel="noopener">Chính sách riêng tư và Điều khoản</a>.</p>`;
+const _v52auth=renderAuth;
+renderAuth=function(){const html=_v52auth(),i=html.lastIndexOf('</div></section></div>');return i<0?html+V52legal:html.slice(0,i)+V52legal+html.slice(i)};
+const _v52profile=profilePage;
+profilePage=function(){return _v52profile().replace('<button type="button" class="btn btn-sm v47-del" data-v47-wipe>Xóa toàn bộ dữ liệu của tôi</button>','<button type="button" class="btn btn-sm v47-del" data-v47-wipe>Xóa toàn bộ dữ liệu của tôi</button><button type="button" class="btn btn-sm v47-del" data-v52-delacc>Xóa tài khoản vĩnh viễn</button>')+`<section class="card v52-privacy"><p class="muted">Ai xem được dữ liệu của bạn: chỉ bạn. Nếu bạn bật chia sẻ với huấn luyện viên, huấn luyện viên của VitalFit xem được số đo và buổi tập (không xem ăn uống). Tắt chia sẻ là họ hết xem được ngay.</p>${V52legal}</section>`};
+async function v52deleteAccount(){
+ const typed=window.prompt(`Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu?\nEmail này sẽ không đăng nhập được nữa, không thể hoàn tác.\nNên bấm "Tải dữ liệu" trước. Gõ ${V52delKey} để xác nhận.`);
+ if(typed==null)return;
+ if(typed.trim().toUpperCase()!==V52delKey){toast(`Chưa xóa: cần gõ đúng ${V52delKey}.`,true);return}
+ if(state.mode==='demo'){localStorage.removeItem(DEMO_KEY);await logout();toast('Đã xóa tài khoản demo.');return}
+ await request(`${BASE}/rest/v1/rpc/delete_my_account`,'POST',{},await token());
+ await logout();toast('Đã xóa tài khoản và toàn bộ dữ liệu của bạn.')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-v52-delacc]'))v52deleteAccount().catch(err=>toast('Chưa xóa được tài khoản: '+errMsg(err),true))});
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
