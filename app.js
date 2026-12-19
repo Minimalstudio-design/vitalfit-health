@@ -1469,8 +1469,9 @@ const V62day={
  core:[['Ab Crunch Machine','Pallof Press','Cable Woodchop'],["Captain's Chair Knee Raise",'Back Extension','Tibialis Raise','Cable Woodchop']],
  vchest:[['Incline Machine Press','Shoulder Press Machine','Machine Lateral Raise'],['Pec Deck Fly','Cable Woodchop','Triceps Pushdown','Machine Shrug']],
  vlats:[['Lat Pulldown','Assisted Pull-up Machine','Straight-arm Pulldown'],['Reverse Pec Deck','Cable Wrist Curl','Back Extension','Face Pull']],
- f1:[['Machine Chest Press','Shoulder Press Machine','Chest-supported Row Machine'],['Machine Lateral Raise','Cable Wrist Curl','Triceps Pushdown','Preacher Curl Machine']],
- f2:[['Lat Pulldown','Leg Press','Seated Leg Curl'],['Back Extension','Ab Crunch Machine','Standing Calf Raise','Tibialis Raise']],
+ upper:[['Machine Chest Press','Lat Pulldown','Shoulder Press Machine'],['Seated Cable Row','Cable Wrist Curl','Machine Lateral Raise','Triceps Pushdown']],
+ f1:[['Machine Chest Press','Lat Pulldown','Shoulder Press Machine'],['Seated Cable Row','Cable Wrist Curl','Machine Lateral Raise','Triceps Pushdown']],
+ f2:[['Leg Press','Hip Thrust Machine','Seated Leg Curl'],['Standing Calf Raise','Back Extension','Ab Crunch Machine','Hack Squat Machine']],
  full:[['Machine Chest Press','Lat Pulldown','Leg Press'],['Back Extension','Ab Crunch Machine','Cable Wrist Curl']]};
 // ---- Phục hồi hôm nay: lưu trên thiết bị, chỉ áp cho ngày đã chọn ----
 const V62sleep=[['ok','Ngủ ≥ 7 giờ'],['mid','6–7 giờ'],['low','Dưới 6 giờ']],V62tired=[['fresh','Khỏe'],['some','Hơi mệt / đau cơ'],['very','Rất mệt']];
@@ -1480,7 +1481,7 @@ function v62level(r=v62ready()){if(!r)return 0;const s=(r.sleep==='low'?2:r.slee
 v3plan=function(){const mode=v3mode(),b=v3body(),begin=state.profile?.training_level!=='experienced',days=trainingDays(),cl=v37needsClearance(),low=begin||cl||b.bmi===null||b.bmi>=30||b.bmi<18.5,fat=mode==='cut'||mode==='v',lv=v62level();
  const keys=days===1?['full']:days===2?['f1','f2']:V39order[mode].slice(0,days),bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
  const fix=list=>{const out=[];for(const t of list){const r=bad.has(t)?V37swap[t]:t;if(r&&!out.includes(r))out.push(r)}return out};
- return keys.map((k,i)=>{const [name]=V39grp[k],[M,A]=V62day[k];let nm=low?2:3,na=low?2:3;if(lv===1)na=Math.max(1,na-1);if(lv===2){nm=2;na=1}
+ return keys.map((k,i)=>{const g=V39grp[k]||V39grp.full,name=g[0],[M,A]=V62day[k]||[g[1].slice(0,3),g[1].slice(3)];let nm=low?2:3,na=low?2:3;if(lv===1)na=Math.max(1,na-1);if(lv===2){nm=2;na=1}
   const main=fix(M).slice(0,nm),acc=fix(A).filter(t=>!main.includes(t)).slice(0,na);
   let cardioMin=cl?10:mode==='cut'||mode==='v'?(low?15:20):mode==='health'?15:10;if(lv===2)cardioMin=10;else if(lv===1)cardioMin=Math.max(10,cardioMin-5);
   const cardio=b.bmi>=30?'Stationary Bike':V38cardio[(fat?i+1:i%2)%V38cardio.length];
