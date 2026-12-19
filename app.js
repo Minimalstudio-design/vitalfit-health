@@ -1456,6 +1456,48 @@ v3plan=function(){const plan=_v61plan(),bad=new Set(v37prefs().avoid.flatMap(k=>
 // Mô hình 2D: liệt kê bài trong giáo án trước, rồi bài khác cho cùng nhóm cơ.
 v6exFor=function(m){const plan=v4plan(),set=new Set();for(const d of plan)for(const e of d.ex)if(v6musclesOf(e).includes(m))set.add(e);for(const e of Object.keys(V6ex))if(set.size<5&&V6ex[e].split(' ').includes(m)&&V3ex[e])set.add(e);return [...set].slice(0,5)};
 
+// ===== V6.2 · Giáo án gọn: 2–3 bài chính + 2–3 bài bổ trợ + cardio 10–20 phút; phục hồi theo giấc ngủ và mức mệt =====
+// Bài thay thế (máy cáp) chỉ dùng khi máy bận/thiếu thiết bị, đổi tại chỗ, không cộng thêm vào số bài.
+// [bài chính theo thứ tự ưu tiên, bài bổ trợ theo thứ tự ưu tiên]. Bổ trợ xếp sao cho lịch 3 buổi vẫn có cẳng tay, lưng dưới và core.
+const V62day={
+ chest:[['Incline Machine Press','Machine Chest Press','Shoulder Press Machine'],['Pec Deck Fly','Pallof Press','Machine Lateral Raise','Machine Shrug']],
+ lats:[['Lat Pulldown','Seated Cable Row','Assisted Pull-up Machine'],['Straight-arm Pulldown','Cable Wrist Curl','Back Extension','Reverse Pec Deck']],
+ legs:[['Hack Squat Machine','Leg Press','Seated Leg Curl'],['Standing Calf Raise','Back Extension','Leg Extension','Ab Crunch Machine']],
+ arms:[['Shoulder Press Machine','Preacher Curl Machine','Triceps Pushdown'],['Machine Lateral Raise','Cable Wrist Curl','Face Pull','Machine Shrug']],
+ glute:[['Hip Thrust Machine','Leg Press','Seated Leg Curl'],['Hip Abduction Machine','Back Extension','Glute Kickback Machine','Seated Calf Raise']],
+ back2:[['Chest-supported Row Machine','Seated Cable Row','Assisted Pull-up Machine'],['Reverse Pec Deck','Machine Shrug','Cable Wrist Curl','Face Pull']],
+ core:[['Ab Crunch Machine','Pallof Press','Cable Woodchop'],["Captain's Chair Knee Raise",'Back Extension','Tibialis Raise','Cable Woodchop']],
+ vchest:[['Incline Machine Press','Shoulder Press Machine','Machine Lateral Raise'],['Pec Deck Fly','Cable Woodchop','Triceps Pushdown','Machine Shrug']],
+ vlats:[['Lat Pulldown','Assisted Pull-up Machine','Straight-arm Pulldown'],['Reverse Pec Deck','Cable Wrist Curl','Back Extension','Face Pull']],
+ f1:[['Machine Chest Press','Shoulder Press Machine','Chest-supported Row Machine'],['Machine Lateral Raise','Cable Wrist Curl','Triceps Pushdown','Preacher Curl Machine']],
+ f2:[['Lat Pulldown','Leg Press','Seated Leg Curl'],['Back Extension','Ab Crunch Machine','Standing Calf Raise','Tibialis Raise']],
+ full:[['Machine Chest Press','Lat Pulldown','Leg Press'],['Back Extension','Ab Crunch Machine','Cable Wrist Curl']]};
+// ---- Phục hồi hôm nay: lưu trên thiết bị, chỉ áp cho ngày đã chọn ----
+const V62sleep=[['ok','Ngủ ≥ 7 giờ'],['mid','6–7 giờ'],['low','Dưới 6 giờ']],V62tired=[['fresh','Khỏe'],['some','Hơi mệt / đau cơ'],['very','Rất mệt']];
+function v62key(){return 'vitalfit-v62-ready-'+(state.user?.id||'x')}
+function v62ready(){try{const r=JSON.parse(localStorage.getItem(v62key())||'null');return r&&r.date===today()?r:null}catch(e){return null}}
+function v62level(r=v62ready()){if(!r)return 0;const s=(r.sleep==='low'?2:r.sleep==='mid'?1:0)+(r.tired==='very'?2:r.tired==='some'?1:0);return s>=3?2:s>=1?1:0}
+v3plan=function(){const mode=v3mode(),b=v3body(),begin=state.profile?.training_level!=='experienced',days=trainingDays(),cl=v37needsClearance(),low=begin||cl||b.bmi===null||b.bmi>=30||b.bmi<18.5,fat=mode==='cut'||mode==='v',lv=v62level();
+ const keys=days===1?['full']:days===2?['f1','f2']:V39order[mode].slice(0,days),bad=new Set(v37prefs().avoid.flatMap(k=>V37avoid[k]?V37avoid[k][1]:[]));
+ const fix=list=>{const out=[];for(const t of list){const r=bad.has(t)?V37swap[t]:t;if(r&&!out.includes(r))out.push(r)}return out};
+ return keys.map((k,i)=>{const [name]=V39grp[k],[M,A]=V62day[k];let nm=low?2:3,na=low?2:3;if(lv===1)na=Math.max(1,na-1);if(lv===2){nm=2;na=1}
+  const main=fix(M).slice(0,nm),acc=fix(A).filter(t=>!main.includes(t)).slice(0,na);
+  let cardioMin=cl?10:mode==='cut'||mode==='v'?(low?15:20):mode==='health'?15:10;if(lv===2)cardioMin=10;else if(lv===1)cardioMin=Math.max(10,cardioMin-5);
+  const cardio=b.bmi>=30?'Stationary Bike':V38cardio[(fat?i+1:i%2)%V38cardio.length];
+  let sets=cl||low?2:mode==='strength'?4:3;if(lv===1)sets=Math.max(2,sets-1);if(lv===2)sets=2;
+  return {name,key:k,main:main.length,acc:acc.length,ex:[...main,...acc,cardio],sets,reps:mode==='strength'&&!low&&!cl?6:mode==='cut'&&!low&&!cl?12:10,cardio:cardioMin,lv}})};
+function v62readyHTML(){const r=v62ready()||{},lv=v62level(),msg=['Khối lượng đầy đủ như giáo án.','Đã giảm 1 hiệp mỗi bài, bớt 1 bài bổ trợ, cardio ngắn hơn. Giảm tạ khoảng 10% nếu thấy nặng.','Buổi nhẹ: 2 bài chính × 2 hiệp, 1 bài bổ trợ, cardio 10 phút nhẹ. Giảm tạ 10–20%; nếu chóng mặt hoặc đau bất thường thì nghỉ hẳn hôm nay.'][lv];
+ const opt=(name,list,cur)=>`<div class="v62-opts" role="group">${list.map(([v,l])=>`<button type="button" class="${cur===v?'on':''}" data-v62-${name}="${v}">${l}</button>`).join('')}</div>`;
+ return `<div class="v62-ready lv${lv}"><div class="v62-ready-h"><b>${I('moon','sm')} Hồi phục hôm nay</b>${r.sleep&&r.tired?`<span>${lv===0?'Sẵn sàng':lv===1?'Giảm nhẹ':'Tập nhẹ'}</span>`:'<span class="muted">Chọn để app chỉnh khối lượng</span>'}</div><small>Đêm qua ngủ</small>${opt('sleep',V62sleep,r.sleep)}<small>Cơ thể hôm nay</small>${opt('tired',V62tired,r.tired)}${r.sleep&&r.tired?`<p class="small">${msg}</p>`:''}</div>`}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-v62-sleep],[data-v62-tired]');if(!s)return;const r=v62ready()||{date:today()};if(s.dataset.v62Sleep)r.sleep=s.dataset.v62Sleep;if(s.dataset.v62Tired)r.tired=s.dataset.v62Tired;r.date=today();try{localStorage.setItem(v62key(),JSON.stringify(r))}catch(err){}render()});
+// Thẻ "Buổi hôm nay": thêm phần hồi phục, chia danh sách thành Bài chính / Bài bổ trợ / Cardio.
+const _v62card=v51card;
+v51card=function(){const html=_v62card(),p=v51plan();if(!html||!p)return html;const d=p.day;return v6dom(html,r=>{
+ const ol=r.querySelector('.v51-preview');if(ol){const li=[...ol.children];const mk=(t,c)=>{const x=document.createElement('li');x.className='v62-sec';x.innerHTML=`<span>${t}</span><small>${c}</small>`;return x};
+  if(li[0])li[0].before(mk('Bài chính',`${d.main} bài · ${d.sets} hiệp × ${d.reps} rep`));if(li[d.main])li[d.main].before(mk('Bài bổ trợ',`${d.acc} bài`));if(li[d.main+d.acc])li[d.main+d.acc].before(mk('Cardio',`${d.cardio} phút`))}
+ const pe=r.querySelector('.v51-today-head p');if(pe)pe.textContent=`${d.main} bài chính · ${d.acc} bổ trợ · cardio ${d.cardio} phút · nghỉ ${V4.rest||90}s giữa hiệp`;
+ const t=document.createElement('template');t.innerHTML=v62readyHTML();r.querySelector('.v51-preview')?.before(t.content)})};
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
