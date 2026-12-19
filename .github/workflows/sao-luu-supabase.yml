@@ -1,0 +1,46 @@
+# Sao lưu dữ liệu Supabase mỗi tuần (thứ Hai 9:00 giờ Việt Nam) và khi bấm "Run workflow".
+# Bản sao lưu được MÃ HÓA bằng mật khẩu trước khi tải lên, vì repo này công khai.
+# Cần 2 secret trong Settings → Secrets and variables → Actions:
+#   SUPABASE_DB_URL     : chuỗi kết nối "Session pooler" lấy ở Supabase → Connect (đã điền mật khẩu database)
+#   BACKUP_PASSPHRASE   : một mật khẩu dài bạn tự đặt và cất kỹ (mất là không mở được bản sao lưu)
+# Mở bản sao lưu: gpg --decrypt vitalfit-YYYY-MM-DD.sql.gz.gpg | gunzip > vitalfit.sql
+name: Sao lưu Supabase
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kiểm tra secret
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then echo "::error::Chưa thêm SUPABASE_DB_URL hoặc BACKUP_PASSPHRASE"; exit 1; fi
+      - name: Cài pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Xuất và mã hóa
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -o pipefail
+          F="vitalfit-$(date -u +%F).sql.gz.gpg"
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --schema=public --schema=auth --schema=storage --no-owner --no-privileges \
+            | gzip -9 \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "$F"
+          ls -lh "$F"
+          echo "FILE=$F" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.FILE }}
+          path: ${{ env.FILE }}
+          retention-days: 90
