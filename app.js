@@ -1188,6 +1188,82 @@ async function v52deleteAccount(){
  await logout();toast('Đã xóa tài khoản và toàn bộ dữ liệu của bạn.')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-v52-delacc]'))v52deleteAccount().catch(err=>toast('Chưa xóa được tài khoản: '+errMsg(err),true))});
 
+// ===== V5.3 · Ăn uống tinh gọn: chạm một món Việt làm sẵn là ghi xong, nhật ký theo bữa =====
+// Giá trị là ước tính trung bình cho 1 phần ở quán (tô, dĩa, ổ…), tham khảo bảng thành phần thực phẩm Việt Nam và USDA; mỗi quán lệch ±20–30%.
+// [nhóm, tên, khẩu phần, kcal, đạm, bột đường, béo]
+const V53foods=[
+ ['Món nước','Phở bò','1 tô vừa',430,24,55,10],['Món nước','Phở gà','1 tô vừa',380,25,50,8],['Món nước','Bún bò Huế','1 tô vừa',480,25,60,15],
+ ['Món nước','Hủ tiếu Nam Vang','1 tô vừa',410,20,55,11],['Món nước','Hủ tiếu bò kho','1 tô vừa',500,25,55,19],['Món nước','Bún riêu cua','1 tô vừa',410,18,55,13],
+ ['Món nước','Bánh canh cua','1 tô vừa',450,18,60,14],['Món nước','Mì Quảng','1 tô vừa',540,25,65,19],['Món nước','Bún chả Hà Nội','1 phần',570,28,60,23],
+ ['Món nước','Bún thịt nướng','1 tô',520,22,65,18],['Món nước','Bún mắm','1 tô vừa',500,25,55,19],['Món nước','Cháo gà','1 tô',300,18,40,7],
+ ['Món nước','Cháo lòng','1 tô',350,18,35,15],['Món nước','Mì gói nấu','1 gói',350,8,50,14],['Món nước','Mì gói thêm trứng','1 gói + 1 trứng',430,14,50,19],
+ ['Cơm','Cơm tấm sườn','1 dĩa',600,30,75,20],['Cơm','Cơm tấm sườn bì chả','1 dĩa',780,38,85,30],['Cơm','Cơm gà chiên','1 dĩa',720,35,80,28],
+ ['Cơm','Cơm gà luộc / Hải Nam','1 dĩa',600,33,75,17],['Cơm','Cơm chiên dương châu','1 dĩa',650,18,85,25],['Cơm','Cơm rang dưa bò','1 dĩa',680,28,80,26],
+ ['Cơm','Cơm phần (thịt kho, rau, canh)','1 phần',650,25,85,22],['Cơm','Cơm ức gà, rau (eat clean)','1 hộp',480,40,55,10],['Cơm','Cơm trắng','1 chén',195,4,42,0.5],
+ ['Bánh mì & xôi','Bánh mì thịt','1 ổ',450,18,55,17],['Bánh mì & xôi','Bánh mì ốp la (2 trứng)','1 ổ',420,18,45,18],['Bánh mì & xôi','Bánh mì không','1 ổ nhỏ',170,6,33,1.5],
+ ['Bánh mì & xôi','Xôi mặn','1 gói',550,18,75,20],['Bánh mì & xôi','Xôi gà','1 gói',500,22,70,14],['Bánh mì & xôi','Bánh cuốn','1 dĩa',400,14,60,11],
+ ['Bánh mì & xôi','Bánh xèo','1 cái',350,10,35,19],['Bánh mì & xôi','Gỏi cuốn','1 cuốn',70,4,11,1],['Bánh mì & xôi','Bánh bao nhân thịt','1 cái',300,11,45,8],
+ ['Đạm & món lẻ','Giò lụa','1 khoanh ~50 g',68,11,0.6,2.8],['Đạm & món lẻ','Chả lụa chiên','1 khoanh ~50 g',110,9,2,7],['Đạm & món lẻ','Trứng luộc','1 quả',78,6.3,0.6,5.3],
+ ['Đạm & món lẻ','Trứng ốp la','1 quả',95,6.3,0.4,7.4],['Đạm & món lẻ','Ức gà luộc / áp chảo','100 g',165,31,0,3.6],['Đạm & món lẻ','Đùi gà chiên','1 cái',320,25,8,21],
+ ['Đạm & món lẻ','Thịt kho trứng','1 phần',350,22,6,26],['Đạm & món lẻ','Cá kho tộ','1 khúc ~100 g',200,20,6,10],['Đạm & món lẻ','Sườn nướng','1 miếng',280,20,8,18],
+ ['Đạm & món lẻ','Thịt bò xào','1 dĩa nhỏ',250,22,6,15],['Đạm & món lẻ','Tôm luộc','100 g',99,24,0.2,0.3],['Đạm & món lẻ','Đậu hũ sốt cà','1 dĩa nhỏ',180,12,8,11],
+ ['Đạm & món lẻ','Rau luộc','1 dĩa',30,2.5,5,0.3],['Đạm & món lẻ','Rau muống xào tỏi','1 dĩa',150,4,8,11],['Đạm & món lẻ','Canh rau','1 chén',40,2,5,1],
+ ['Uống','Cà phê sữa đá','1 ly',140,2,22,4.5],['Uống','Cà phê đen','1 ly',5,0,1,0],['Uống','Trà sữa trân châu','1 ly 500 ml',400,3,70,12],
+ ['Uống','Sữa tươi không đường','1 hộp 180 ml',110,6,9,6],['Uống','Sữa tươi có đường','1 hộp 180 ml',140,5.4,18,5.2],['Uống','Sữa đậu nành','1 ly',100,6,9,4],
+ ['Uống','Whey protein','1 muỗng',120,24,3,1.5],['Uống','Nước mía','1 ly',180,0,45,0],['Uống','Nước dừa','1 trái',60,0.7,15,0.6],
+ ['Uống','Nước ngọt có gas','1 lon',139,0,35,0],['Uống','Bia','1 lon',145,1.6,13,0],['Uống','Nước tăng lực','1 lon',110,0,27,0],
+ ['Trái cây & vặt','Chuối','1 quả',105,1.3,27,0.4],['Trái cây & vặt','Táo','1 quả',95,0.5,25,0.3],['Trái cây & vặt','Cam','1 quả',62,1.2,15,0.2],
+ ['Trái cây & vặt','Xoài','1/2 quả',100,1.4,25,0.6],['Trái cây & vặt','Dưa hấu','1 dĩa ~200 g',60,1.2,15,0.3],['Trái cây & vặt','Khoai lang luộc','1 củ',117,2,27,0.2],
+ ['Trái cây & vặt','Bắp luộc','1 trái',130,4.5,29,1.7],['Trái cây & vặt','Sữa chua','1 hộp',100,3.5,16,3],['Trái cây & vặt','Chè','1 ly',300,5,60,5],
+ ['Trái cây & vặt','Bánh flan','1 cái',120,4,18,4],['Trái cây & vặt','Đậu phộng rang','1 nắm',176,7,6,15],['Trái cây & vặt','Yến mạch','40 g',156,6,27,3]];
+const V53meals=['Sáng','Trưa','Tối','Phụ'];
+const V53={day:null,meal:null,cat:null,q:'',portion:1,manual:false,last:null,busy:false};
+function v53norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
+function v53autoMeal(){const h=new Date().getHours();return h<10?'Sáng':h<14?'Trưa':h<17?'Phụ':'Tối'}
+function v53day(){return V53.day||today()}
+function v53shift(iso,d){const x=new Date(iso+'T00:00:00');x.setDate(x.getDate()+d);return v4iso(x)}
+function v53base(name){return String(name||'').replace(/^\s*[\d.,½]+\s*×\s*/,'').trim()}
+function v53frequent(){const cnt={};for(const r of state.records.nutrition_entries||[]){const b=v53base(r.food_name);if(V53foods.some(f=>f[1]===b))cnt[b]=(cnt[b]||0)+1}return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0])}
+function v53portionLabel(p){return p===0.5?'½':String(p).replace('.',',')}
+function v53tile(f){const i=V53foods.indexOf(f),p=V53.portion;return `<button type="button" class="v53-tile" data-v53-add="${i}" data-name="${esc(v53norm(f[1]))}"><strong>${esc(f[1])}</strong><small>${esc(f[2])}</small><span><b>${nf(f[3]*p,0)}</b> kcal · ${nf(f[4]*p,0)} g đạm</span><i aria-hidden="true">+</i></button>`}
+function v53list(){const freq=v53frequent(),cats=[...(freq.length?['Hay ăn']:[]),...new Set(V53foods.map(f=>f[0]))];if(!V53.cat||!cats.includes(V53.cat))V53.cat=cats[0];
+ const items=V53.cat==='Hay ăn'?freq.map(n=>V53foods.find(f=>f[1]===n)):V53foods.filter(f=>f[0]===V53.cat);
+ return {cats,items}}
+function v53summary(){const d=v53day(),t=v4targets(),rows=(state.records.nutrition_entries||[]).filter(r=>r.logged_on===d),sum=k=>rows.reduce((a,r)=>a+(n(r[k])||0),0),eat=sum('calories'),p=sum('protein_g'),left=t.kcal!==null?t.kcal-eat:null,pct=t.kcal?Math.min(1,eat/t.kcal):0,r=42,c=2*Math.PI*r;
+ return `<section class="card v53-sum"><div class="v53-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" class="bg"/>${pct>0?'':'<!--'}<circle cx="50" cy="50" r="${r}" class="fg ${left!==null&&left<0?'over':''}" stroke-dasharray="${(c*pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>${pct>0?'':'-->'}</svg><div><b>${left===null?nf(eat,0):nf(Math.abs(left),0)}</b><small>${left===null?'kcal đã ăn':left<0?'kcal vượt':'kcal còn lại'}</small></div></div><div class="v53-sumtxt"><div><small>Đã ăn</small><b>${nf(eat,0)}${t.kcal?` / ${nf(t.kcal,0)}`:''} kcal</b></div><div><small>Đạm</small><b>${nf(p,0)}${t.protein?` / ${nf(t.protein,0)}`:''} g</b><div class="v53-bar"><i style="width:${t.protein?Math.min(100,p/t.protein*100):0}%"></i></div></div>${t.kcal?'':'<p class="muted small">Nhập tuổi, chiều cao, cân nặng ở Hồ sơ để có mục tiêu calo.</p>'}</div></section>`}
+function v53log(){const d=v53day(),rows=(state.records.nutrition_entries||[]).filter(r=>r.logged_on===d);
+ const groups=[...V53meals,...new Set(rows.map(r=>r.meal_type).filter(m=>!V53meals.includes(m)))];
+ return `<section class="card v53-log"><div class="v53-dayrow"><button type="button" class="v51-icon" data-v53-day="-1" aria-label="Ngày trước">‹</button><div><b>${d===today()?'Hôm nay':v4dayLabel(d)}</b><small>Nhật ký ăn uống</small></div><button type="button" class="v51-icon" data-v53-day="1" aria-label="Ngày sau" ${d>=today()?'disabled':''}>›</button></div>${groups.map(m=>{const rs=rows.filter(r=>r.meal_type===m);if(!rs.length&&!V53meals.includes(m))return '';const k=rs.reduce((a,r)=>a+(n(r.calories)||0),0);
+  return `<div class="v53-meal"><div class="v53-mealhead"><b>${esc(m)}</b><span>${rs.length?nf(k,0)+' kcal':''}</span><button type="button" class="btn btn-ghost btn-sm" data-v53-meal="${esc(m)}">+ Thêm</button></div>${rs.length?`<ul>${rs.map(r=>`<li><div><strong>${esc(r.food_name)}</strong><small>${nf(r.calories,0)} kcal · ${nf(r.protein_g,0)} g đạm</small></div>${del('nutrition_entries',r.id)}</li>`).join('')}</ul>`:'<p class="muted small v53-none">Chưa ghi</p>'}</div>`}).join('')}</section>`}
+function v53picker(){const {cats,items}=v53list(),d=v53day();
+ return `<section class="card v53-pick" id="v53-pick"><div class="v53-pickhead"><h3>Thêm món</h3><div class="v53-meals">${V53meals.map(m=>`<button type="button" data-v53-meal="${m}" class="${m===V53.meal?'on':''}">${m}</button>`).join('')}</div></div>
+ <p class="muted small">Chạm vào món là ghi vào bữa <b>${esc(V53.meal)}</b>${d===today()?' hôm nay':', '+v4dayLabel(d)}.</p>
+ <label class="v53-search"><input type="search" placeholder="Tìm món: bún bò, cơm tấm, giò…" value="${esc(V53.q)}" data-v53-q aria-label="Tìm món"></label>
+ <div class="v53-portion"><span>Khẩu phần</span>${[0.5,1,1.5,2].map(p=>`<button type="button" data-v53-portion="${p}" class="${p===V53.portion?'on':''}">${v53portionLabel(p)}</button>`).join('')}</div>
+ <div class="v53-cats" ${V53.q?'hidden':''}>${cats.map(c=>`<button type="button" data-v53-cat="${esc(c)}" class="${c===V53.cat?'on':''}">${esc(c)}</button>`).join('')}</div>
+ <div class="v53-grid" data-v53-grid>${(V53.q?V53foods.filter(f=>v53norm(f[1]).includes(v53norm(V53.q))):items).map(v53tile).join('')||'<p class="muted small">Không thấy món này. Bấm "Món khác" bên dưới để tự nhập.</p>'}</div>
+ <details class="v53-manual" ${V53.manual?'open':''}><summary>Món khác, tự nhập calo</summary><form id="v53-form" class="v53-mform"><input name="food_name" required minlength="2" maxlength="150" placeholder="Tên món"><input name="calories" type="number" inputmode="decimal" min="0" max="15000" step="1" placeholder="Kcal" required><input name="protein_g" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Đạm (g)"><button class="btn btn-primary" type="submit">Lưu</button></form></details>
+ <p class="form-note">Số calo là ước tính trung bình cho 1 phần ở quán; mỗi nơi nấu lệch khoảng 20–30%.</p></section>`}
+nutritionPage=function(){if(!V53.meal)V53.meal=v53autoMeal();return `${pageHeader('Ăn uống','Chạm món đã ăn, app tự cộng calo và đạm.')}<div class="v53-wrap"><div class="v53-col">${v53summary()}${v53log()}</div>${v53picker()}</div>`};
+async function v53insert(payload){if(state.mode==='demo'){state.records.nutrition_entries.unshift({...payload,id:makeId(),created_at:new Date().toISOString()});saveDemo();return}
+ const r=await tableInsert('nutrition_entries',payload);if(!r?.length)throw Error('Chưa nhận được bản ghi từ máy chủ.');state.records.nutrition_entries.unshift(...r)}
+async function v53add(i){if(V53.busy)return;const f=V53foods[i],p=V53.portion;if(!f)return;V53.busy=true;
+ const payload={user_id:state.user.id,logged_on:v53day(),meal_type:V53.meal,food_name:(p===1?'':v53portionLabel(p)+' × ')+f[1],calories:Math.round(f[3]*p),protein_g:Math.round(f[4]*p*10)/10,carbs_g:Math.round(f[5]*p*10)/10,fat_g:Math.round(f[6]*p*10)/10};
+ try{await v53insert(payload);render();toast(`Đã thêm ${payload.food_name} vào bữa ${V53.meal} (${payload.calories} kcal).`)}catch(err){toast(errMsg(err),true)}finally{V53.busy=false}}
+function v53filter(){const g=document.querySelector('[data-v53-grid]'),cats=document.querySelector('.v53-cats');if(!g)return;const q=v53norm(V53.q);
+ if(cats)cats.hidden=!!q;const list=q?V53foods.filter(f=>v53norm(f[1]).includes(q)):v53list().items;g.innerHTML=list.map(v53tile).join('')||'<p class="muted small">Không thấy món này. Bấm "Món khác" bên dưới để tự nhập.</p>'}
+document.addEventListener('click',e=>{if(state.page!=='nutrition')return;
+ const a=e.target.closest('[data-v53-add]');if(a){v53add(Number(a.dataset.v53Add));return}
+ const m=e.target.closest('[data-v53-meal]');if(m){V53.meal=m.dataset.v53Meal;render();if(m.closest('.v53-log'))document.getElementById('v53-pick')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const c=e.target.closest('[data-v53-cat]');if(c){V53.cat=c.dataset.v53Cat;render();return}
+ const p=e.target.closest('[data-v53-portion]');if(p){V53.portion=Number(p.dataset.v53Portion)||1;render();return}
+ const d=e.target.closest('[data-v53-day]');if(d&&!d.disabled){const nd=v53shift(v53day(),Number(d.dataset.v53Day));V53.day=nd>today()?today():nd;render();return}});
+document.addEventListener('input',e=>{if(e.target.matches?.('[data-v53-q]')){V53.q=e.target.value;v53filter()}});
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('v53-manual'))V53.manual=e.target.open},true);
+document.addEventListener('submit',async e=>{if(e.target.id!=='v53-form')return;e.preventDefault();e.stopImmediatePropagation();const f=e.target,b=f.querySelector('button');
+ const kc=n(f.calories.value),pr=n(f.protein_g.value);if(kc===null){toast('Nhập số kcal.',true);return}b.disabled=true;
+ try{await v53insert({user_id:state.user.id,logged_on:v53day(),meal_type:V53.meal,food_name:f.food_name.value.trim(),calories:kc,protein_g:pr,carbs_g:null,fat_g:null});V53.manual=false;render();toast('Đã lưu món.')}catch(err){toast(errMsg(err),true);b.disabled=false}},true);
+
 (async function init(){
  if(new URLSearchParams(location.search).get('view')==='otp')state.authTab='otp';
  if(isConfigured&&location.hash.includes('access_token=')){
